@@ -6,17 +6,22 @@ import json
 import pandas as pd
 import streamlit as st
 from psycopg import Error as DBError
-from db import Store
+from erp import ERP
 from core import *
 from exports import excel,pdf
 
-st.set_page_config(page_title="HBD Rental & HESCO",page_icon="🏢",layout="wide")
+st.set_page_config(page_title="HBD Rental & HESCO",page_icon="H",layout="wide")
 st.markdown("""<style>
-[data-testid="stSidebar"] {background:#163247;} 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] label {color:#fff;}
-[data-testid="stMetric"]{background:white;border:1px solid #dce5eb;border-radius:12px;padding:15px;}
-[data-testid="stMetricValue"] {font-size:clamp(18px,2.5vw,29px);}
-.block-container {padding-top:2rem;max-width:1420px;}
+:root { --navy:#102944; --gold:#B8934E; }
+[data-testid="stSidebar"] {background:#102944;border-right:3px solid #B8934E;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] label {color:#F5F7FA;}
+[data-testid="stMetric"]{background:#fff;border:1px solid #DFE5ED;border-top:3px solid #B8934E;border-radius:12px;padding:16px;box-shadow:0 3px 11px #10294409;}
+[data-testid="stMetricValue"] {font-size:clamp(18px,2.3vw,30px);color:#102944;}
+.block-container {padding-top:1.8rem;max-width:1480px;}
+h1,h2,h3 {letter-spacing:-.025em;}
+.hbd-banner {background:#102944;color:white;border-radius:12px;padding:20px 24px;border-left:6px solid #B8934E;margin-bottom:16px;}
+.hbd-banner strong{color:#E5C77F;font-size:13px;letter-spacing:.15em;}
+.hbd-banner h2{color:white;margin:4px 0 0;font-size:28px;}
 </style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
@@ -61,31 +66,30 @@ def metric_row(values):
     c=st.columns(len(values))
     for col,(label,val) in zip(c,values): col.metric(label,val)
 
-st.caption("HAYAT BUILDERS & DEVELOPERS")
-st.title("Rental & HESCO")
+from erp_core import agreement_summary, occupancy
+st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Rental &amp; Utility ERP</h2></div>',unsafe_allow_html=True)
 try:
     demo=bool(st.secrets.get("demo_mode",True))
-    store=Store(st.secrets["postgres"])
+    store=ERP(st.secrets["postgres"])
+    store.ready()
     store.bootstrap(st.secrets.get("bootstrap_admin_username","admin"),st.secrets.get("bootstrap_admin_password",""))
 except Exception as e:
-    st.error("Setup incomplete. Import schema.sql into PostgreSQL and add the database connection plus initial admin password to Streamlit Secrets.")
+    st.error("Setup incomplete. Import migration_v3.sql after taking a backup; verify your existing Streamlit Secrets.")
     if isinstance(e,ValueError): st.caption(str(e))
     st.stop()
-if demo: st.warning("DEMO / EVALUATION — use fictional records and test credentials only. Do not enter real customer or financial data on Community Cloud.")
+if demo: st.caption("Evaluation environment · Fictional data only · PKR")
 if "user" not in st.session_state:
     st.subheader("Staff sign in")
     with st.form("login"):
-        un=st.text_input("Username",max_chars=40)
-        pw=st.text_input("Password",type="password",max_chars=128)
+        un=st.text_input("Username",max_chars=40);pw=st.text_input("Password",type="password",max_chars=128)
         submit=st.form_submit_button("Sign in",type="primary")
     if submit:
         try:
             if time.time()-st.session_state.get("last_attempt",0)<2: st.error("Please wait before trying again.")
             else:
-                st.session_state.last_attempt=time.time()
-                user=store.authenticate(un,pw)
-                if user:
-                    st.session_state.user=user;st.session_state.activity=time.time();st.session_state.login_time=time.time();st.rerun()
+                st.session_state.last_attempt=time.time(); u=store.authenticate(un,pw)
+                if u:
+                    st.session_state.user=u; st.session_state.activity=time.time();st.session_state.login_time=time.time();st.rerun()
                 st.error("Sign in failed. Check credentials or try later.")
         except Exception as e: fail(e)
     st.stop()
@@ -97,148 +101,232 @@ except Exception: st.session_state.clear();st.rerun()
 st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
-    st.markdown("### HBD Accounts")
+    st.markdown("### HBD  |  ERP")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
-    pages=["Dashboard","Projects & shops","Billing & payments","Individual ledger","Reports"]
-    if admin: pages+=["Staff accounts","Audit & corrections"]
-    page=st.radio("Navigation",pages,label_visibility="collapsed",key="navigation")
+    pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
+    if admin: pages+=["User management","Audit & corrections"]
+    page=st.radio("Navigation",pages,key="navigation",label_visibility="collapsed")
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
 if "flash" in st.session_state: st.success(st.session_state.pop("flash"))
+
+def pick(label,rows,fmt,key):
+    if not rows: st.info("No eligible records. Complete registration first.");return None
+    by={r["id"]:r for r in rows}
+    k=st.selectbox(label,list(by),format_func=lambda x:fmt(by[x]),key=key)
+    return by[k]
+def pchoose(rows,key): return pick("Project",rows,lambda x:x["name"],key)
+def agreement_label(a):return f"{a['project']} / {a['floor']} / {a['shop_no']} — {a['tenant']} (#{a['id']})"
+def date_status(a):
+    return "Upcoming" if TODAY<a["start_date"] else "Expired" if a["end_date"] and TODAY>a["end_date"] else "Active"
+def bill_form(a,kind,account,key):
+    with st.form(key,clear_on_submit=True):
+        c,d=st.columns(2)
+        day=c.date_input("Posting date",TODAY)
+        amount=d.number_input("Amount (PKR)",min_value=0.0,step=100.0,value=float(a["monthly_rent"]) if account=="Rent" and kind=="Charge" else 0.0)
+        month=c.date_input("Billing month",month_start(TODAY)) if kind=="Charge" else None
+        due=d.date_input("Due date (optional)",None) if kind=="Charge" else None
+        mode=c.selectbox("Payment method",["Cash","Bank","Other"]) if kind=="Payment" else None
+        ref=d.text_input("Receipt / bank reference" if kind=="Payment" else "Bill reference")
+        remarks=st.text_area("Remarks",max_chars=500)
+        if st.form_submit_button("Post "+kind.lower(),type="primary"):
+            perform(lambda:store.post_agreement(session,aid=a["id"],day=day,account=account,kind=kind,amount=amount,bill_month=month,due=due,mode=mode,ref=ref,remarks=remarks),"Posted entry ID")
+def ledger_view(a,records):
+    kind=st.radio("Ledger account",["Combined","Rent","HESCO"],horizontal=True,key="ledger_account")
+    start,end=get_dates()
+    es=[r for r in records if kind=="Combined" or r["account"]==kind]
+    prior=ledger([x for x in es if x["entry_date"]<start]); opening=prior[-1]["balance"] if prior else ZERO
+    rows=ledger([x for x in es if start<=x["entry_date"]<=end],opening);closing=rows[-1]["balance"] if rows else opening
+    metric_row([("Opening",pk(opening)),("Debits",pk(sum((x["debit"] for x in rows),ZERO))),("Credits",pk(sum((x["credit"] for x in rows),ZERO))),("Closing",pk(closing))])
+    keys=["entry_date","account","kind","remarks","debit","credit","balance","mode","reference"]
+    headers=["Date","Account","Type","Details","Debit","Credit","Balance","Mode","Reference"]
+    dataframe([{h:r[k] for h,k in zip(headers,keys)} for r in rows])
+    out=[[start,kind,"Opening","Brought forward",ZERO,ZERO,opening,"",""]]+[[r[k] for k in keys] for r in rows]
+    out.append([end,kind,"Closing","Carried forward",ZERO,ZERO,closing,"",""])
+    downloads(f"{kind} agreement ledger",f"{agreement_label(a)} | {start} to {end} | PKR",headers,out)
 try:
-    projects=store.projects(session); shops=store.shops(session)
+    projects=store.projects(session);floors=store.floors(session);units=store.units(session)
+    customers=store.customers(session);agreements=store.agreements(session)
+    if not projects and not admin:
+        st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
-        st.subheader("Financial overview" if page=="Dashboard" else "Summary & reports")
+        st.subheader("Portfolio overview" if page=="Dashboard" else "Reports & recovery")
         start,end=get_dates()
-        choices={p["id"]:p["name"] for p in projects}
-        project=st.selectbox("Project",[None,*choices],format_func=lambda x:"All projects" if x is None else choices[x])
-        eligible=[s for s in shops if project is None or s["project_id"]==project]
-        records=store.entries(session)
-        rows=summary(eligible,records,start,end)
-        def total(k): return sum((r[k] for r in rows),ZERO)
-        metric_row([("Registered shops",len(eligible)),("Rent billed",pk(total("rent_billed"))),("Rent received",pk(total("rent_received"))),("Rent closing (net)",pk(total("rent_closing")))])
-        metric_row([("HESCO billed",pk(total("hesco_billed"))),("HESCO received",pk(total("hesco_received"))),("HESCO closing (net)",pk(total("hesco_closing"))),("Combined closing (net)",pk(total("total")))])
-        overdue=sum((max(r["rent_closing"],ZERO)+max(r["hesco_closing"],ZERO) for r in rows),ZERO)
-        advances=sum((max(-r["rent_closing"],ZERO)+max(-r["hesco_closing"],ZERO) for r in rows),ZERO)
-        metric_row([("Gross outstanding",pk(overdue)),("Gross advances",pk(advances))])
-        st.caption("Closing = opening + charges − payments as of end date. Negative means advance. Opening arrears posted inside this period count as charges. Summary uses posting date, not the bill month.")
+        scope={p["id"]:p["name"] for p in projects}
+        pid=st.selectbox("Project filter",[None,*scope],format_func=lambda x:"All permitted projects" if x is None else scope[x])
+        aa=[a for a in agreements if pid is None or a["project_id"]==pid]
+        uu=[u for u in units if pid is None or u["project_id"]==pid]
+        es=store.entries(session)
+        rows=agreement_summary(aa,es,start,end)
+        n,rented,vacant=occupancy(uu,aa,end)
+        def total(k):return sum((r[k] for r in rows),ZERO)
+        metric_row([("Units",n),("Rented",rented),("Vacant",vacant),("Occupancy",f"{rented/n:.1%}" if n else "0%")])
+        metric_row([("Rent billed",pk(total("rent_billed"))),("Rent received",pk(total("rent_received"))),("HESCO billed",pk(total("hesco_billed"))),("HESCO received",pk(total("hesco_received")))])
+        outstanding=sum((max(ZERO,r["rent_closing"])+max(ZERO,r["hesco_closing"]) for r in rows),ZERO)
+        advances=sum((max(ZERO,-r["rent_closing"])+max(ZERO,-r["hesco_closing"]) for r in rows),ZERO)
+        metric_row([("Rent net balance",pk(total("rent_closing"))),("HESCO net balance",pk(total("hesco_closing"))),("Gross outstanding",pk(outstanding)),("Advances",pk(advances))])
+        st.caption("As of selected closing date. Net balance includes advances; charges and collections use posting date. Recovery ratio is collections / charges for period (not allocation to individual bills).")
         if page=="Dashboard":
-            chart=pd.DataFrame({"Account":["Rent","HESCO"],"Billed":[float(total("rent_billed")),float(total("hesco_billed"))],"Received":[float(total("rent_received")),float(total("hesco_received"))]}).set_index("Account")
-            st.bar_chart(chart,color=["#4A7597","#087F78"])
-        st.markdown("#### Shop-wise balances")
-        keys=["project","shop","tenant","rent_opening","rent_billed","rent_received","rent_closing","hesco_opening","hesco_billed","hesco_received","hesco_closing","total"]
-        headers=["Project","Shop","Tenant","Rent opening","Rent charges","Rent paid","Rent closing","HESCO opening","HESCO charges","HESCO paid","HESCO closing","Net total"]
-        outstanding_only=st.checkbox("Outstanding accounts only")
-        displayed=[r for r in rows if not outstanding_only or r["rent_closing"]>0 or r["hesco_closing"]>0]
-        dataframe([{h:r[k] for h,k in zip(headers,keys)} for r in displayed])
-        downloads("Shop-wise financial summary",f"{start} to {end} | PKR",headers,[[r[k] for k in keys] for r in displayed])
-        if page=="Reports":
-            st.markdown("#### Cash / bank collection")
-            ids={s["id"] for s in eligible}
-            pay=[r for r in records if r["shop_id"] in ids and r["kind"]=="Payment" and start<=r["entry_date"]<=end]
-            modes=[{"Mode":m,"Rent":sum((x["amount"] for x in pay if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in pay if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")]
-            dataframe(modes)
-            st.markdown("#### Agreements expiring within 30 days")
-            dataframe([{"Project":s["project"],"Shop":s["shop_no"],"Tenant":s["tenant"],"Expiry":s["end_date"]} for s in eligible if s["end_date"] and TODAY<=s["end_date"]<=TODAY+timedelta(days=30)])
-    elif page=="Projects & shops":
-        st.subheader("Projects & rental shops")
-        with st.expander("Register project",expanded=not projects):
-            with st.form("project",clear_on_submit=True):
+            l,r=st.columns([3,2])
+            with l:
+                st.markdown("#### Project recovery")
+                chart={}
+                for x in rows:
+                    z=chart.setdefault(x["project"],[ZERO,ZERO]);z[0]+=x["rent_billed"]+x["hesco_billed"];z[1]+=x["rent_received"]+x["hesco_received"]
+                if chart: st.bar_chart(pd.DataFrame.from_dict(chart,orient="index",columns=["Billed","Received"]).astype(float),color=["#B8934E","#244C72"])
+                else: st.info("No charges posted yet.")
+            with r:
+                st.markdown("#### Collection ratios")
+                for label,billed,paid in [("Rent",total("rent_billed"),total("rent_received")),("HESCO",total("hesco_billed"),total("hesco_received"))]:
+                    ratio=float(paid/billed) if billed else 0
+                    st.write(f"{label}: {ratio:.1%}" if billed else f"{label}: no billed amount")
+                    st.progress(min(1.0,max(0.0,ratio)))
+        st.markdown("#### Agreement-wise balances")
+        keys=["project","shop","tenant","shop_id","rent_opening","rent_billed","rent_received","rent_closing","hesco_opening","hesco_billed","hesco_received","hesco_closing","total"]
+        headers=["Project","Unit","Customer","Agreement ID","Rent opening","Rent billed","Rent received","Rent closing","HESCO opening","HESCO billed","HESCO received","HESCO closing","Net total"]
+        only=st.checkbox("Outstanding accounts only")
+        visible=[x for x in rows if not only or x["rent_closing"]>0 or x["hesco_closing"]>0]
+        dataframe([{h:x[k] for h,k in zip(headers,keys)} for x in visible])
+        downloads("Agreement-wise recovery summary",f"{start} to {end} | PKR",headers,[[x[k] for k in keys] for x in visible])
+        ids={a["id"] for a in aa}
+        payments=[x for x in es if x["agreement_id"] in ids and x["kind"]=="Payment" and start<=x["entry_date"]<=end]
+        st.markdown("#### Recent payments" if page=="Dashboard" else "#### Cash / bank collection")
+        if page=="Dashboard": dataframe(list(reversed(payments[-10:])),["entry_date","project","shop_no","tenant","account","amount","mode"])
+        else:
+            dataframe([{"Mode":m,"Rent":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")])
+            st.markdown("#### Agreements expiring in 30 days")
+            dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
+    elif page=="Projects":
+        st.subheader("Projects")
+        if admin:
+            with st.form("add_project",clear_on_submit=True):
                 name=st.text_input("Project name")
-                if st.form_submit_button("Save project",type="primary"): perform(lambda:store.add_project(session,name))
-        if projects:
-            with st.expander("Register shop",expanded=not shops):
-                with st.form("shop"):
+                if st.form_submit_button("Add project",type="primary"):perform(lambda:store.add_project(session,name))
+        dataframe(projects,["id","name"])
+    elif page=="Floors":
+        st.subheader("Floor register")
+        p=pchoose(projects,"floor_project")
+        if p:
+            with st.form("floor",clear_on_submit=True):
+                name=st.text_input("Floor name")
+                if st.form_submit_button("Add floor",type="primary"):perform(lambda:store.add_floor(session,p["id"],name))
+            dataframe([x for x in floors if x["project_id"]==p["id"]],["id","project","name"])
+    elif page=="Shops / units":
+        st.subheader("Unit inventory")
+        p=pchoose(projects,"unit_project")
+        if p:
+            f=pick("Floor",[x for x in floors if x["project_id"]==p["id"]],lambda x:x["name"],"unit_floor")
+            if f:
+                with st.form("unit",clear_on_submit=True):
+                    a,b=st.columns(2);no=a.text_input("Shop / unit number");area=b.number_input("Area (sq ft)",min_value=0.0,step=10.0)
+                    if st.form_submit_button("Add unit",type="primary"):perform(lambda:store.add_unit(session,p["id"],f["id"],no,area))
+            occupied={a["shop_id"] for a in agreements if date_status(a)=="Active"}
+            dataframe([{**x,"Status":"Rented" if x["id"] in occupied else "Vacant"} for x in units if x["project_id"]==p["id"]],["project","floor","shop_no","area_sqft","Status"])
+    elif page=="Customers":
+        st.subheader("Customer register")
+        p=pchoose(projects,"customer_project")
+        if p:
+            with st.form("customer",clear_on_submit=True):
+                a,b=st.columns(2)
+                name=a.text_input("Customer name");guardian=b.text_input("Father / guardian name")
+                phone=a.text_input("Phone (demo only)");cnic=b.text_input("CNIC (fictional only)")
+                address=st.text_area("Address (optional)")
+                if st.form_submit_button("Add customer",type="primary"):perform(lambda:store.add_customer(session,p["id"],name,guardian,phone,cnic,address))
+            dataframe([x for x in customers if x["project_id"]==p["id"]],["id","project","name","guardian","phone"])
+    elif page=="Agreements":
+        st.subheader("Rental agreements")
+        p=pchoose(projects,"agr_project")
+        if p:
+            unit=pick("Unit",[x for x in units if x["project_id"]==p["id"]],lambda x:f"{x['floor']} / {x['shop_no']}","agr_unit")
+            cust=pick("Customer",[x for x in customers if x["project_id"]==p["id"]],lambda x:f"{x['name']} (#{x['id']})","agr_cust")
+            if unit and cust:
+                with st.form("agreement"):
                     a,b=st.columns(2)
-                    pid=a.selectbox("Project",projects,format_func=lambda x:x["name"])["id"]
-                    no=a.text_input("Shop number"); floor=b.text_input("Floor")
-                    tenant=a.text_input("Tenant name"); phone=b.text_input("Contact number (optional)")
-                    rent=a.number_input("Monthly rent (PKR)",min_value=0.0,step=500.0)
-                    deposit=b.number_input("Security deposit (PKR)",min_value=0.0,step=500.0)
-                    start=a.date_input("Agreement start",TODAY); expiry=b.date_input("Agreement expiry (optional)",value=None)
-                    hesco=a.checkbox("HESCO applicable"); consumer=b.text_input("HESCO consumer number")
-                    opening_rent=a.number_input("Opening rent arrears",min_value=0.0,step=100.0)
-                    opening_hesco=b.number_input("Opening HESCO arrears",min_value=0.0,step=100.0)
-                    opening_date=st.date_input("Opening balance date",TODAY)
-                    if st.form_submit_button("Save shop",type="primary"):
-                        s=dict(project_id=pid,shop_no=no,floor=floor,tenant=tenant,phone=phone,monthly_rent=rent,start_date=start,end_date=expiry,security_deposit=deposit,has_hesco=hesco,consumer_no=consumer)
-                        perform(lambda:store.add_shop(session,s,opening_rent,opening_hesco,opening_date))
-        dataframe(shops,["project","shop_no","floor","tenant","monthly_rent","has_hesco","consumer_no","start_date","end_date"])
-    elif page=="Billing & payments":
-        st.subheader("Billing & payments")
-        tab1,tab2=st.tabs(["Generate monthly rent","Post individual transaction"])
-        with tab1:
-            st.write("Generate one rent charge for each eligible shop; existing monthly charges are skipped.")
-            st.caption("Full month charged for any overlap with agreement. No prorating. Select the month before generating.")
-            with st.form("generate"):
-                month=st.date_input("Billing month (any day)",month_start(TODAY))
-                choices={p["id"]:p["name"] for p in projects}
-                pid=st.selectbox("Project scope",[None,*choices],format_func=lambda x:"All projects" if x is None else choices[x])
-                confirm=st.checkbox("Confirm monthly rent generation")
+                    start=a.date_input("Start date",TODAY);end=b.date_input("Expiry date (optional)",None)
+                    rent=a.number_input("Monthly rent (PKR)",min_value=0.0,step=500.0);deposit=b.number_input("Security deposit (PKR)",min_value=0.0,step=500.0)
+                    hesco=a.checkbox("HESCO applicable");consumer=b.text_input("Consumer no.")
+                    if st.form_submit_button("Create agreement",type="primary"):perform(lambda:store.add_agreement(session,unit["id"],cust["id"],start,end,rent,deposit,hesco,consumer))
+            dataframe([{**x,"Status":date_status(x)} for x in agreements if x["project_id"]==p["id"]],["id","shop_no","tenant","start_date","end_date","monthly_rent","has_hesco","Status"])
+        if admin:
+            with st.expander("Close / shorten agreement"):
+                a=pick("Agreement",agreements,agreement_label,"close_agr")
+                if a:
+                    with st.form("close"):
+                        end=st.date_input("Final date",TODAY);confirm=st.checkbox("Confirm closing; historical entries remain")
+                        if st.form_submit_button("Close agreement"):
+                            if confirm:perform(lambda:store.close_agreement(session,a["id"],end))
+                            else:st.error("Confirmation required.")
+    elif page=="Customer profile":
+        st.subheader("Customer accounts")
+        c=pick("Customer",customers,lambda x:f"{x['project']} — {x['name']} (#{x['id']})","profile_customer")
+        if c:
+            a=pick("Rental agreement",[x for x in agreements if x["customer_id"]==c["id"]],agreement_label,"profile_agreement")
+            if a:
+                st.subheader(c["name"])
+                st.caption(f"{a['project']} · {a['floor']} · Shop {a['shop_no']} · {date_status(a)}")
+                records=store.entries(session,a["id"])
+                rr=agreement_summary([a],records,month_start(TODAY),TODAY)[0]
+                metric_row([("Monthly rent",pk(a["monthly_rent"])),("Deposit reference",pk(a["deposit"])),("Rent balance",pk(rr["rent_closing"])),("HESCO balance",pk(rr["hesco_closing"]))])
+                profile_tabs=["Rent charge","HESCO bill","Receive payment","Ledger","Receipt"]
+                if admin: profile_tabs.append("Opening arrears")
+                tab=st.segmented_control("Account workspace",profile_tabs,default="Ledger",key="profile_tab")
+                if tab=="Rent charge":bill_form(a,"Charge","Rent","rent_charge")
+                elif tab=="HESCO bill":
+                    if a["has_hesco"]:bill_form(a,"Charge","HESCO","hesco_charge")
+                    else:st.info("HESCO not applicable to this agreement.")
+                elif tab=="Receive payment":
+                    kind=st.radio("Payment for",["Rent","HESCO"] if a["has_hesco"] else ["Rent"],horizontal=True)
+                    bill_form(a,"Payment",kind,"payment_"+kind)
+                elif tab=="Ledger":ledger_view(a,records)
+                elif tab=="Opening arrears":
+                    st.caption("Admin only. One opening arrears entry per unit and account, including existing V2 openings. Do not duplicate already billed amounts.")
+                    kind=st.radio("Opening account",["Rent","HESCO"] if a["has_hesco"] else ["Rent"],horizontal=True)
+                    bill_form(a,"Opening",kind,"opening_"+kind)
+                elif tab=="Receipt":
+                    e=pick("Payment receipt",[x for x in records if x["kind"]=="Payment"],lambda x:f"HBD-{x['id']:06d} | {x['entry_date']} | {x['account']} | {pk(x['amount'])}","receipt_entry")
+                    if e:
+                        headers=["Particulars","Details"];rr=[["Receipt no.",f"HBD-{e['id']:06d}"],["Date",e["entry_date"]],["Customer",a["tenant"]],["Project / Floor / Unit",f"{a['project']} / {a['floor']} / {a['shop_no']}"],["Account",e["account"]],["Amount (PKR)",e["amount"]],["Mode",e["mode"]],["Reference",e["reference"]],["Recorded by",e["operator"]]]
+                        dataframe([dict(zip(headers,x)) for x in rr])
+                        st.download_button("Download payment receipt PDF",pdf("Payment receipt",f"HBD-{e['id']:06d} | PKR",headers,rr),f"HBD-receipt-{e['id']}.pdf","application/pdf")
+    elif page=="Monthly rent":
+        st.subheader("Generate monthly rent")
+        p=pchoose(projects,"generate_project")
+        if p:
+            with st.form("monthly"):
+                month=st.date_input("Billing month",month_start(TODAY));confirm=st.checkbox("Confirm rent generation")
+                st.caption("Full monthly charge; duplicates skipped, turnover months with multiple agreements require manual review.")
                 if st.form_submit_button("Generate rent",type="primary"):
-                    if not confirm: st.error("Please confirm generation.")
-                    else: perform(lambda:store.generate(session,month,pid),"New monthly rent charges")
-        with tab2:
-            s=shop_select(shops,key="entry_shop")
-            if s:
-                with st.form("entry"):
-                    a,b=st.columns(2)
-                    day=a.date_input("Posting date",TODAY)
-                    account=b.selectbox("Account",["Rent","HESCO"] if s["has_hesco"] else ["Rent"])
-                    kind=a.selectbox("Entry type",["Payment","Charge"])
-                    amount=b.number_input("Amount (PKR)",min_value=0.0,step=100.0)
-                    month=a.date_input("Billing month (charges only)",month_start(TODAY))
-                    due=b.date_input("Bill due date (optional)",value=None)
-                    mode=a.selectbox("Payment mode (payments only)",["Cash","Bank","Other"])
-                    reference=b.text_input("Receipt / bank reference")
-                    remarks=st.text_area("Remarks",max_chars=500)
-                    if st.form_submit_button("Post transaction",type="primary"):
-                        perform(lambda:store.post(session,sid=s["id"],day=day,account=account,kind=kind,amount=amount,bill_month=month_start(month),due=due,mode=mode,ref=reference,remarks=remarks),"Posted entry ID")
-    elif page=="Individual ledger":
-        st.subheader("Individual account ledger")
-        s=shop_select(shops,key="ledger_shop")
-        if s:
-            kind=st.radio("Account",["Combined","Rent","HESCO"],horizontal=True)
-            start,end=get_dates()
-            all_entries=[e for e in store.entries(session,s["id"]) if kind=="Combined" or e["account"]==kind]
-            prev=ledger([e for e in all_entries if e["entry_date"]<start])
-            opening=prev[-1]["balance"] if prev else ZERO
-            rows=ledger([e for e in all_entries if start<=e["entry_date"]<=end],opening)
-            closing=rows[-1]["balance"] if rows else opening
-            metric_row([("Opening balance",pk(opening)),("Debits",pk(sum((r["debit"] for r in rows),ZERO))),("Credits",pk(sum((r["credit"] for r in rows),ZERO))),("Closing balance",pk(closing))])
-            keys=["entry_date","account","kind","remarks","debit","credit","balance","mode","reference"]
-            headers=["Date","Account","Type","Details","Debit","Credit","Balance","Mode","Reference"]
-            dataframe([{h:r[k] for h,k in zip(headers,keys)} for r in rows])
-            export_rows=[[start,kind,"Opening","Brought forward",ZERO,ZERO,opening,"",""]]+[[r[k] for k in keys] for r in rows]+[[end,kind,"Closing","Balance carried forward",ZERO,ZERO,closing,"",""]]
-            downloads(f"{kind} ledger",f"{display_shop(s)} | {start} to {end} | PKR",headers,export_rows)
-    elif page=="Staff accounts":
-        st.subheader("Admin · staff access")
-        with st.form("staff"):
-            un=st.text_input("New username"); pw=st.text_input("Initial password (12+ characters)",type="password")
-            role=st.selectbox("Role",["staff","admin"])
-            if st.form_submit_button("Create user"): perform(lambda:store.create_user(session,un,pw,role))
+                    if confirm:perform(lambda:store.generate_rent(session,p["id"],month),"Rent generation result")
+                    else:st.error("Confirm first.")
+    elif page=="User management":
+        st.subheader("Users & project access")
+        with st.form("new_user",clear_on_submit=True):
+            a,b=st.columns(2);un=a.text_input("Username");pw=b.text_input("Initial password (12+ characters)",type="password");role=a.selectbox("Role",["staff","admin"])
+            if st.form_submit_button("Create user",type="primary"):perform(lambda:store.create_user(session,un,pw,role))
         users=store.users(session);dataframe(users)
-        target=st.selectbox("Manage account",users,format_func=lambda u:u["username"])
-        with st.form("manage"):
-            active=st.checkbox("Active",value=target["active"]); newpw=st.text_input("Reset password (optional)",type="password")
-            if st.form_submit_button("Save account changes"): perform(lambda:store.set_user(session,target["id"],active,newpw or None))
-        st.caption("Password resets and status changes invalidate existing sessions. Staff can post records and view reports; only admins can manage accounts and void entries.")
+        target=pick("Manage user",users,lambda x:x["username"],"manage_user")
+        if target:
+            with st.form("manage_"+str(target["id"])):
+                active=st.checkbox("Active",value=target["active"]);pw=st.text_input("Reset password (optional)",type="password")
+                if st.form_submit_button("Save status / password"):perform(lambda:store.set_user(session,target["id"],active,pw or None))
+            if target["role"]=="staff":
+                options={p["id"]:p["name"] for p in projects}
+                old=store.assignments(session,target["id"])
+                with st.form("assign_"+str(target["id"])):
+                    ids=st.multiselect("Assigned projects",list(options),default=[i for i in old if i in options],format_func=lambda x:options[x])
+                    if st.form_submit_button("Save project permissions",type="primary"):perform(lambda:store.assign(session,target["id"],ids))
+            else:st.info("Admin has all-project access.")
     elif page=="Audit & corrections":
-        st.subheader("Audit history & corrections")
-        s=shop_select(shops,key="void_shop")
-        if s:
-            entries=store.entries(session,s["id"],True)
+        st.subheader("Corrections & audit")
+        a=pick("Agreement",agreements,agreement_label,"void_agreement")
+        if a:
+            entries=store.entries(session,a["id"],True)
             dataframe(entries,["id","entry_date","account","kind","amount","remarks","operator","voided_at","void_reason"])
-            active=[e for e in entries if not e["voided_at"]]
-            if active:
+            e=pick("Active entry to void",[x for x in entries if not x["voided_at"]],lambda x:f"#{x['id']} {x['account']} {x['kind']} {pk(x['amount'])}","void_entry")
+            if e:
                 with st.form("void"):
-                    e=st.selectbox("Entry to void",active,format_func=lambda x:f"#{x['id']} | {x['entry_date']} | {x['account']} {x['kind']} | {pk(x['amount'])}")
-                    reason=st.text_input("Correction reason")
-                    confirm=st.checkbox("Confirm void; original entry remains in audit history")
+                    reason=st.text_input("Reason");confirm=st.checkbox("Confirm void (original retained)")
                     if st.form_submit_button("Void entry"):
-                        if confirm: perform(lambda:store.void(session,e["id"],reason))
-                        else: st.error("Confirm the correction.")
-        st.caption("To correct a transaction, void the incorrect entry, then post the corrected entry. No hard deletion.")
-        st.markdown("#### Latest 1,000 audit events")
-        audit=store.audit(session)
-        dataframe([{**a,"details":json.dumps(a["details"],default=str)} for a in audit])
-except Exception as e: fail(e)
+                        if confirm:perform(lambda:store.void(session,e["id"],reason))
+                        else:st.error("Confirm first.")
+        audit=store.audit(session);dataframe([{**a,"details":json.dumps(a["details"],default=str)} for a in audit])
+except Exception as e:fail(e)
