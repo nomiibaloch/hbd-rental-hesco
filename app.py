@@ -124,8 +124,9 @@ with st.sidebar:
     st.caption("PROPERTY MANAGEMENT · V3.1")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
-    if admin: pages+=["User management","Audit & corrections"]
+    if admin: pages+=["User management","Audit & corrections","Electricity archive"]
     icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
+    icons["Electricity archive"]="▤"
     if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
     page=st.radio("Navigation",pages,key="navigation",format_func=lambda x:f"{icons[x]}   {x}",label_visibility="collapsed")
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
@@ -230,6 +231,9 @@ try:
             dataframe([{"Mode":m,"Rent":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")])
             st.markdown("#### Agreements expiring in 30 days")
             dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
+    elif page=="Electricity archive":
+        from electricity_archive import archive_page
+        archive_page(store,session)
     elif page=="Projects":
         st.subheader("Projects")
         if admin:
