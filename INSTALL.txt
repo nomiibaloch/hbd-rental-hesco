@@ -1,0 +1,3 @@
+V3.6 frontend revision for existing Streamlit deployment.
+Replace app.py and create .streamlit/config.toml in the repository (the hidden directory is essential). Existing backend files are included unchanged from V3.5. Keep all other repository files, including core.py, erp_core.py and exports.py. Do not change secrets or run SQL. Restart the Streamlit app after changing theme configuration.
+Checks: Python compilation only. Streamlit runtime is unavailable locally; live visual and functional testing has not been completed. This is a Streamlit revision, not a React rewrite. Keep the prior Git commit for rollback.

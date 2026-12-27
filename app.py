@@ -11,12 +11,12 @@ from erp import ERP
 from core import *
 from exports import excel,pdf
 
-st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
-st.markdown("""<style>
+st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="auto")
+st.html("""<style>
 #MainMenu, [data-testid="stToolbarActions"], [data-testid="stDecoration"], [data-testid="stAppDeployButton"], footer {display:none!important;}
 .stApp,[data-testid="stMain"] {background:#f3f5f8;color:#172b40;}
 [data-testid="stHeader"] {background:transparent;}
-.block-container {max-width:1500px;padding:3.1rem 1.35rem 1rem;}
+.block-container {max-width:1440px;padding:2.5rem 1.5rem 1rem;}
 [data-testid="stMain"] [data-testid="stVerticalBlock"] {gap:.65rem;}
 [data-testid="stHorizontalBlock"] {gap:.65rem;}
 [data-testid="stSidebar"], [data-testid="stSidebarContent"] {background:#142b45!important;}
@@ -28,7 +28,15 @@ st.markdown("""<style>
 [data-testid="stSidebar"] [role="radiogroup"] label {padding:6px 9px;min-height:30px;border-radius:5px;}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#315474;box-shadow:inset 3px 0 #d4b16a;}
 [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {opacity:0;width:0;min-width:0;margin:0;}
-[data-testid="stSidebar"] button {background:#243e5a!important;color:white!important;border:1px solid #58728c!important;}
+[data-testid="stSidebar"] button {background:transparent!important;color:white!important;border:0!important;min-height:30px!important;justify-content:flex-start!important;padding:4px 10px!important;}
+[data-testid="stSidebar"] button[kind="primary"] {background:#315474!important;box-shadow:inset 3px 0 #d4b16a;}
+[data-testid="stSidebar"] button:hover {background:#243e5a!important;}
+[data-testid="stSidebar"] button p {font-size:13px!important;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:2px!important;}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#cbd5e1!important;}
+[data-testid="stMain"] [data-testid="stExpander"] {background:white;border-radius:6px;}
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p {line-height:1.45;}
+
 .hayat-brand {display:flex;align-items:center;gap:9px;color:white;font-size:21px;letter-spacing:.08em;line-height:1.2;}.hayat-brand svg{width:34px;height:34px;color:#d4b16a;flex-shrink:0;}
 .hayat-page {font-size:24px;font-weight:700;color:#142b45;line-height:1.25;margin:0;}.hayat-kicker {font-size:11px;color:#536579;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
 h1,h2,h3,h4 {color:#142b45;line-height:1.35!important;letter-spacing:0;} h1{font-size:1.6rem;}h2{font-size:1.25rem;}h3,h4{font-size:1.05rem;}
@@ -45,7 +53,7 @@ h1,h2,h3,h4 {color:#142b45;line-height:1.35!important;letter-spacing:0;} h1{font
 .hayat-metric {background:#fff;border:1px solid #d7e0ea;border-radius:7px;padding:9px 11px;min-width:0;}
 .hayat-metric span {display:block;color:#526579;font-size:12px;line-height:1.3;}.hayat-metric strong {display:block;color:#142b45;font-size:clamp(15px,1.45vw,21px);line-height:1.35;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
 @media(max-width:700px){.block-container{padding:3rem .8rem 1rem;}.hayat-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.hayat-page{font-size:21px;}}
-</style>""",unsafe_allow_html=True)
+</style>""")
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
 def fail(e):
@@ -87,7 +95,7 @@ def get_dates():
     return start,end
 def metric_row(values):
     cards="".join(f'<div class="hayat-metric"><span>{escape(str(label))}</span><strong>{escape(str(val))}</strong></div>' for label,val in values)
-    st.markdown('<div class="hayat-metrics">'+cards+'</div>',unsafe_allow_html=True)
+    st.html('<div class="hayat-metrics">'+cards+'</div>')
 
 from erp_core import agreement_summary, occupancy
 
@@ -106,10 +114,10 @@ except Exception as e:
     if isinstance(e,ValueError): st.caption(str(e))
     st.stop()
 if "user" not in st.session_state:
-    st.markdown("""<style>
+    st.html("""<style>
     [data-testid="stAppViewContainer"], [data-testid="stMain"], .stApp{background:#102944!important;color:#172b40!important;}
     [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none!important;}
-    .block-container{max-width:410px!important;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
+    .block-container{max-width:410px!important;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
     .block-container > [data-testid="stVerticalBlock"]{gap:10px;}
     .login-brand{text-align:center;color:#102944;line-height:1.2;border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:3px;}
     .login-brand svg{display:block;margin:0 auto 7px;color:#a47b32;}
@@ -132,9 +140,9 @@ if "user" not in st.session_state:
     .login-foot{text-align:center;color:#dbe5ef;font-size:11px;line-height:1.4;}
     [data-testid="stForm"] .login-foot{color:#475569;}
     @media(max-height:650px){.block-container{padding:8px 14px!important}.login-brand{padding-bottom:7px}.login-brand svg{width:34px;height:34px;margin-bottom:3px}.login-brand strong{font-size:20px}.login-brand h1{font-size:12px!important}[data-testid="stForm"]{padding:14px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px}.login-welcome{font-size:17px}.login-sub{margin:2px 0}.login-foot{font-size:10px}}
-    </style>""",unsafe_allow_html=True)
+    </style>""")
     with st.form("login"):
-        st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Sign in</div><div class="login-sub">Enter your staff account credentials.</div>',unsafe_allow_html=True)
+        st.html('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Sign in</div><div class="login-sub">Enter your staff account credentials.</div>')
         un=st.text_input("Username",max_chars=40,placeholder="Enter username")
         pw=st.text_input("Password",type="password",max_chars=128,placeholder="Enter password")
         submit=st.form_submit_button("Sign in",type="primary",use_container_width=True)
@@ -160,7 +168,7 @@ st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
     st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.5")
+    st.caption("RENTAL & HESCO · V3.6")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
@@ -168,7 +176,9 @@ with st.sidebar:
     icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
     icons["Electricity archive"]="▤"
     if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
-    page=st.radio("Navigation",pages,key="navigation",label_visibility="collapsed")
+    for name in pages:
+        st.button(name, key="nav_"+name, type="primary" if st.session_state.navigation==name else "secondary", use_container_width=True, on_click=lambda n=name: st.session_state.update(navigation=n))
+    page=st.session_state.navigation
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
 def go(page_name, profile_tab=None):
     st.session_state.navigation=page_name
