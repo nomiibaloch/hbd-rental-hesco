@@ -1,4 +1,5 @@
 import time
+from html import escape
 from datetime import date, timedelta, datetime
 from zoneinfo import ZoneInfo
 from decimal import Decimal
@@ -12,40 +13,38 @@ from exports import excel,pdf
 
 st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
-#MainMenu,[data-testid="stMainMenu"],[data-testid="stToolbarActions"],[data-testid="stDecoration"],[data-testid="stAppDeployButton"],footer{display:none!important;}
-[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:#fff;color:#172b40;}
-[data-testid="stSidebar"]{background:#f7f8fa!important;border-right:1px solid #e1e5ea;}
-[data-testid="stSidebar"] [data-testid="stSidebarContent"]{background:#f7f8fa!important;}
-@media(min-width:768px){[data-testid="stSidebar"][aria-expanded="true"]{width:180px!important;min-width:180px!important;max-width:180px!important;}}
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:0.35rem;}
-[data-testid="stSidebar"] [role="radiogroup"]{gap:1px;}
-[data-testid="stSidebar"] [role="radiogroup"] label{padding:2px 6px;border-radius:4px;margin:0;min-height:24px;}
-[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#e3eaf2;color:#102944;font-weight:600;}
-[data-testid="stSidebar"] p{font-size:13px;color:#26384a;}
-.hayat-brand{display:flex;align-items:center;gap:8px;color:#102944;font-size:19px;letter-spacing:.1em;}.hayat-brand svg{width:30px;height:30px;color:#B8934E;}
-.block-container{max-width:1440px;padding:2.1rem 1rem .5rem;}
-[data-testid="stVerticalBlock"]{gap:.25rem;}
-[data-testid="stHorizontalBlock"]{gap:.65rem;align-items:center;}
-h1,h2,h3,h4{color:#102944;letter-spacing:0;padding:0!important;margin:0!important;}h1{font-size:1.55rem;}h2{font-size:1.2rem;}h3,h4{font-size:1rem;}
-[data-testid="stMetric"]{background:#fff;border:1px solid #e3e7ec;border-radius:5px;padding:4px 8px;min-height:0;box-shadow:none;}
-[data-testid="stMetricValue"]{font-size:clamp(13px,1.35vw,19px);font-weight:600;color:#102944;}
-[data-testid="stMetricValue"]>div{white-space:normal;overflow-wrap:anywhere;}
-[data-testid="stMetricLabel"] p,[data-testid="stWidgetLabel"] p{font-size:12px;}
-[data-testid="stForm"]{border:1px solid #e3e7ec;border-radius:5px;padding:12px;box-shadow:none;}
-button[kind="primary"],button[data-testid="stBaseButton-primary"]{background:#102944!important;color:white!important;border-color:#102944!important;}
-button[kind="secondary"],button[data-testid="stBaseButton-secondary"]{border-radius:5px;min-height:28px;padding:4px 8px;}
-[data-testid="stDataFrame"]{border:1px solid #e3e7ec;border-radius:4px;}
-@media(max-width:700px){.block-container{padding:2.6rem .75rem 1rem;}[data-testid="stHorizontalBlock"]{gap:.4rem;} }
-[data-testid="stMain"] p,[data-testid="stMain"] label,[data-testid="stMain"] button{font-size:13px;}
-[data-testid="stMetric"] [data-testid="stMetricLabel"]{min-height:0;}
-[data-testid="stMetric"]{gap:0;}
-[data-testid="stWidgetLabel"]{min-height:0;margin-bottom:0;}
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.2rem;}
-[data-testid="stSidebar"] [data-testid="stSidebarContent"]{padding-top:0;}
-[data-testid="stMain"] [data-baseweb="select"]>div{min-height:30px;}
-[data-testid="stMain"] input{min-height:28px;}
-[data-testid="stMain"] [data-testid="stDateInput"] input{padding:4px 8px;}
+#MainMenu, [data-testid="stToolbarActions"], [data-testid="stDecoration"], [data-testid="stAppDeployButton"], footer {display:none!important;}
+.stApp,[data-testid="stMain"] {background:#f3f5f8;color:#172b40;}
+[data-testid="stHeader"] {background:transparent;}
+.block-container {max-width:1500px;padding:3.1rem 1.35rem 1rem;}
+[data-testid="stMain"] [data-testid="stVerticalBlock"] {gap:.65rem;}
+[data-testid="stHorizontalBlock"] {gap:.65rem;}
+[data-testid="stSidebar"], [data-testid="stSidebarContent"] {background:#142b45!important;}
+@media(min-width:768px){[data-testid="stSidebar"][aria-expanded="true"]{width:205px!important;min-width:205px!important;max-width:205px!important;}}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding:1rem .75rem;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.35rem;}
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] label {color:#edf3fa!important;font-size:13px!important;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:1px;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:6px 9px;min-height:30px;border-radius:5px;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#315474;box-shadow:inset 3px 0 #d4b16a;}
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {opacity:0;width:0;min-width:0;margin:0;}
+[data-testid="stSidebar"] button {background:#243e5a!important;color:white!important;border:1px solid #58728c!important;}
+.hayat-brand {display:flex;align-items:center;gap:9px;color:white;font-size:21px;letter-spacing:.08em;line-height:1.2;}.hayat-brand svg{width:34px;height:34px;color:#d4b16a;flex-shrink:0;}
+.hayat-page {font-size:24px;font-weight:700;color:#142b45;line-height:1.25;margin:0;}.hayat-kicker {font-size:11px;color:#536579;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
+h1,h2,h3,h4 {color:#142b45;line-height:1.35!important;letter-spacing:0;} h1{font-size:1.6rem;}h2{font-size:1.25rem;}h3,h4{font-size:1.05rem;}
+[data-testid="stWidgetLabel"] p {font-size:13px!important;color:#24384d;font-weight:550;}
+[data-baseweb="input"],[data-baseweb="select"] > div,[data-baseweb="textarea"] {background:#fff!important;border-color:#c5d0dd!important;border-radius:6px!important;}
+[data-testid="stMain"] button[kind="primary"],[data-testid="stMain"] button[kind="primaryFormSubmit"],[data-testid="stFormSubmitButton"] button {background:#142b45!important;color:white!important;border-color:#142b45!important;}
+[data-testid="stMain"] button[kind="secondary"] {background:white;border:1px solid #b9c7d6;color:#142b45;min-height:34px;border-radius:6px;}
+[data-testid="stMain"] button p {font-size:13px;font-weight:550;}
+[data-testid="stForm"] {background:white;border:1px solid #d7e0ea;border-radius:8px;padding:14px;}
+[data-testid="stDataFrame"] {border:1px solid #d7e0ea;border-radius:6px;}
+[data-testid="stMetric"] {background:white;border:1px solid #d7e0ea;border-radius:7px;padding:9px 11px;}
+[data-testid="stMetricValue"] {font-size:20px;font-weight:700;color:#142b45;}
+.hayat-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.hayat-metric {background:#fff;border:1px solid #d7e0ea;border-radius:7px;padding:9px 11px;min-width:0;}
+.hayat-metric span {display:block;color:#526579;font-size:12px;line-height:1.3;}.hayat-metric strong {display:block;color:#142b45;font-size:clamp(15px,1.45vw,21px);line-height:1.35;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+@media(max-width:700px){.block-container{padding:3rem .8rem 1rem;}.hayat-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.hayat-page{font-size:21px;}}
 </style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
@@ -87,8 +86,8 @@ def get_dates():
     if end<start: st.error("End date cannot precede start.");st.stop()
     return start,end
 def metric_row(values):
-    c=st.columns(len(values))
-    for col,(label,val) in zip(c,values): col.metric(label,val)
+    cards="".join(f'<div class="hayat-metric"><span>{escape(str(label))}</span><strong>{escape(str(val))}</strong></div>' for label,val in values)
+    st.markdown('<div class="hayat-metrics">'+cards+'</div>',unsafe_allow_html=True)
 
 from erp_core import agreement_summary, occupancy
 
@@ -108,25 +107,34 @@ except Exception as e:
     st.stop()
 if "user" not in st.session_state:
     st.markdown("""<style>
-    [data-testid="stAppViewContainer"], [data-testid="stMain"]{background:#f1f5f9!important;}
+    [data-testid="stAppViewContainer"], [data-testid="stMain"], .stApp{background:#102944!important;color:#172b40!important;}
     [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none!important;}
-    .block-container{max-width:390px!important;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
-    .block-container > [data-testid="stVerticalBlock"]{gap:8px;}
-    .login-brand{text-align:center;color:#102944;line-height:1.2;}
-    .login-brand svg{display:block;margin:0 auto 4px;color:#b59451;}
-    .login-brand strong{font-size:24px;letter-spacing:.18em;}
-    .login-brand h1{font-size:16px!important;color:#102944;margin:4px 0!important;}
-    .login-welcome{text-align:center;font-size:18px;font-weight:600;color:#102944;}
-    .login-sub{text-align:center;color:#64748b;font-size:12px;margin:3px 0 6px;}
-    [data-testid="stForm"]{padding:18px!important;border-radius:10px;background:white;border:1px solid #dce2ea;box-shadow:0 4px 18px #10294408;}
-    [data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:9px;}
-    [data-testid="stTextInput"] label{color:#102944;font-weight:600;}
-    [data-testid="stFormSubmitButton"] button{min-height:40px;border-radius:6px;}
-    .login-foot{text-align:center;color:#64748b;font-size:11px;line-height:1.4;}
-    @media(max-height:550px){.block-container{padding:6px 12px!important}.login-brand svg{width:32px;height:32px}.login-brand strong{font-size:19px}.login-brand h1{font-size:13px!important}[data-testid="stForm"]{padding:10px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:4px;}.login-sub{margin:0}.login-welcome{font-size:15px;}}
+    .block-container{max-width:410px!important;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
+    .block-container > [data-testid="stVerticalBlock"]{gap:10px;}
+    .login-brand{text-align:center;color:#102944;line-height:1.2;border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:3px;}
+    .login-brand svg{display:block;margin:0 auto 7px;color:#a47b32;}
+    .login-brand strong{font-size:25px;letter-spacing:.15em;}
+    .login-brand h1{font-size:14px!important;color:#475569;margin:4px 0!important;font-weight:600;}
+    .login-welcome{text-align:left;font-size:20px;font-weight:700;color:#102944;margin-top:5px;}
+    .login-sub{text-align:left;color:#475569;font-size:13px;margin:3px 0 5px;}
+    [data-testid="stForm"]{padding:20px!important;border-radius:12px!important;background:#fff!important;border:1px solid #dce2ea!important;box-shadow:0 12px 36px #0003;}
+    [data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:10px;}
+    [data-testid="stForm"] label,[data-testid="stForm"] label p{color:#102944!important;font-weight:600!important;font-size:13px!important;}
+    [data-testid="stForm"] [data-baseweb="input"]{background:#f8fafc!important;border:1px solid #aebccc!important;border-radius:6px!important;min-height:40px;}
+    [data-testid="stForm"] input{color:#102944!important;background:transparent!important;font-size:16px!important;}
+    [data-testid="stForm"] input::placeholder{color:#64748b!important;opacity:1;}
+    [data-testid="stForm"] [data-baseweb="input"]:focus-within{outline:2px solid #52769c;outline-offset:1px;}
+    [data-testid="stForm"] [data-baseweb="input"] button{color:#102944!important;background:transparent!important;}
+    [data-testid="stFormSubmitButton"] button, [data-testid="stForm"] button[kind="primaryFormSubmit"]{background:#102944!important;color:#fff!important;border:1px solid #102944!important;min-height:42px;border-radius:6px!important;font-weight:600!important;}
+    [data-testid="stFormSubmitButton"] button p{color:#fff!important;}
+    [data-testid="stForm"] button[type="submit"]{background:#142b45!important;color:white!important;border-color:#142b45!important;}
+    [data-testid="stFormSubmitButton"] button:hover{background:#23486b!important;}
+    .login-foot{text-align:center;color:#dbe5ef;font-size:11px;line-height:1.4;}
+    [data-testid="stForm"] .login-foot{color:#475569;}
+    @media(max-height:650px){.block-container{padding:8px 14px!important}.login-brand{padding-bottom:7px}.login-brand svg{width:34px;height:34px;margin-bottom:3px}.login-brand strong{font-size:20px}.login-brand h1{font-size:12px!important}[data-testid="stForm"]{padding:14px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px}.login-welcome{font-size:17px}.login-sub{margin:2px 0}.login-foot{font-size:10px}}
     </style>""",unsafe_allow_html=True)
     with st.form("login"):
-        st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Welcome back</div><div class="login-sub">Sign in to your workspace</div>',unsafe_allow_html=True)
+        st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Sign in</div><div class="login-sub">Enter your staff account credentials.</div>',unsafe_allow_html=True)
         un=st.text_input("Username",max_chars=40,placeholder="Enter username")
         pw=st.text_input("Password",type="password",max_chars=128,placeholder="Enter password")
         submit=st.form_submit_button("Sign in",type="primary",use_container_width=True)
@@ -152,7 +160,7 @@ st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
     st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.4.9")
+    st.caption("RENTAL & HESCO · V3.5")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
@@ -207,8 +215,8 @@ try:
     scope={p["id"]:p["name"] for p in all_projects}
     if st.session_state.get("global_project") not in [None,*scope]: st.session_state.global_project=None
     left,right=st.columns([3,2])
-    left.markdown("## "+page+(" · Demo" if demo else ""))
-    pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project",label_visibility="collapsed")
+    left.markdown('<div class="hayat-kicker">Hayat Rental &amp; HESCO'+(" · Demo" if demo else "")+'</div><div class="hayat-page">'+escape(page)+'</div>',unsafe_allow_html=True)
+    pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project",label_visibility="visible")
 
     projects=[p for p in all_projects if pid is None or p["id"]==pid]
     def scoped(rows): return [r for r in rows if pid is None or r["project_id"]==pid]
@@ -219,7 +227,12 @@ try:
     if not projects and not admin:
         st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
-        start,end=get_dates()
+        if page=="Dashboard":
+            with st.expander("Reporting period",expanded=False):
+                start,end=get_dates()
+            st.caption(f"Reporting period: {start:%d %b %Y} – {end:%d %b %Y}")
+        else:
+            start,end=get_dates()
         aa=[a for a in agreements if pid is None or a["project_id"]==pid]
         uu=[u for u in units if pid is None or u["project_id"]==pid]
         es=store.entries(session)
@@ -239,13 +252,14 @@ try:
         with st.expander("Calculation notes",expanded=False):
             st.caption("As of selected closing date. Net balance includes advances; charges and collections use posting date. Recovery ratio is collections / charges for period (not allocation to individual bills).")
         if page=="Dashboard":
-            l,r=st.columns([3,2])
+            recovery=st.expander("Project recovery & collection ratios",expanded=False)
+            l,r=recovery.columns([3,2])
             with l:
                 st.markdown("#### Project recovery")
                 chart={}
                 for x in rows:
                     z=chart.setdefault(x["project"],[ZERO,ZERO]);z[0]+=x["rent_billed"]+x["hesco_billed"];z[1]+=x["rent_received"]+x["hesco_received"]
-                if chart: st.bar_chart(pd.DataFrame.from_dict(chart,orient="index",columns=["Billed","Received"]).astype(float),color=["#B8934E","#244C72"],height=130)
+                if chart: st.bar_chart(pd.DataFrame.from_dict(chart,orient="index",columns=["Billed","Received"]).astype(float),color=["#B8934E","#244C72"],height=220)
                 else: st.info("No charges posted yet.")
             with r:
                 st.markdown("#### Collection ratios")
