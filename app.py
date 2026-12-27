@@ -94,14 +94,30 @@ except Exception as e:
     st.error("Setup incomplete. Import migration_v3.sql after taking a backup; verify your existing Streamlit Secrets.")
     if isinstance(e,ValueError): st.caption(str(e))
     st.stop()
-if demo: st.caption("Evaluation environment · Fictional data only · PKR")
 if "user" not in st.session_state:
-    st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Hayat Rental &amp; HESCO</h2><p>Rental • Utilities • Customer accounts</p></div>',unsafe_allow_html=True)
-    st.subheader("Welcome back")
-    st.caption("Sign in with your authorized staff account.")
+    st.markdown("""<style>
+    [data-testid="stAppViewContainer"] {background:radial-gradient(ellipse at top,#254c70,#102944 72%);}
+    [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none!important;}
+    .block-container {max-width:420px!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:16px 20px!important;box-sizing:border-box;}
+    .block-container > [data-testid="stVerticalBlock"] {gap:8px;}
+    .login-brand{text-align:center;color:#e5c77f;line-height:1.15;}
+    .login-brand svg{display:block;margin:0 auto 4px;}
+    .login-brand strong{font-size:25px;letter-spacing:.18em;}
+    .login-brand h1{font-size:23px;color:white;margin:4px 0;padding:0;line-height:1.2;}
+    .login-brand p{font-size:12px;color:#dce6f0;margin:4px 0 8px;}
+    [data-testid="stForm"]{padding:18px!important;border-radius:16px;background:white;box-shadow:0 12px 36px #0003;}
+    [data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:10px;}
+    [data-testid="stTextInput"] label{color:#102944;font-weight:600;}
+    [data-testid="stFormSubmitButton"] button{min-height:42px;border-radius:8px;}
+    .login-foot{text-align:center;color:#dce6f0;font-size:11px;line-height:1.4;}
+    @media(max-height:550px){.block-container{padding:8px 16px!important}.login-brand svg{width:34px;height:34px}.login-brand strong{font-size:19px}.login-brand h1{font-size:18px}.login-brand p{display:none}[data-testid="stForm"]{padding:10px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px;}}
+    </style>""",unsafe_allow_html=True)
+    st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1><p>Authorized staff portal</p></div>',unsafe_allow_html=True)
     with st.form("login"):
-        un=st.text_input("Username",max_chars=40);pw=st.text_input("Password",type="password",max_chars=128)
-        submit=st.form_submit_button("Sign in",type="primary")
+        un=st.text_input("Username",max_chars=40,placeholder="Enter username")
+        pw=st.text_input("Password",type="password",max_chars=128,placeholder="Enter password")
+        submit=st.form_submit_button("Sign in",type="primary",use_container_width=True)
+    st.markdown('<div class="login-foot">Hayat Builders &amp; Developers'+(' · Demo environment' if demo else '')+'</div>',unsafe_allow_html=True)
     if submit:
         try:
             if time.time()-st.session_state.get("last_attempt",0)<2: st.error("Please wait before trying again.")
@@ -112,6 +128,7 @@ if "user" not in st.session_state:
                 st.error("Sign in failed. Check credentials or try later.")
         except Exception as e: fail(e)
     st.stop()
+if demo: st.caption("Evaluation environment · Fictional data only · PKR")
 session=st.session_state.user
 if time.time()-st.session_state.get("activity",0)>1800 or time.time()-st.session_state.get("login_time",0)>28800:
     st.session_state.clear();st.rerun()
@@ -120,8 +137,8 @@ except Exception: st.session_state.clear();st.rerun()
 st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
-    st.markdown('<div class="hayat-brand"><span>H</span><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.4")
+    st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
+    st.caption("RENTAL & HESCO · V3.4.2")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
