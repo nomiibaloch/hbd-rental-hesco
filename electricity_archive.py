@@ -1,4 +1,5 @@
 import json
+import logging
 import streamlit as st
 import pandas as pd
 from psycopg.types.json import Jsonb
@@ -30,7 +31,10 @@ def archive_page(store, session):
                         n+=c.execute('INSERT INTO hbd.electricity_archive(source_key,project,source_file,sheet,row_no,payload,imported_by) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING',(r['key'],r['project'],r['file'],r['sheet'],r['row'],Jsonb(r),u['id'])).rowcount
                     store.log(c,u['id'],'Electricity archive imported',{'rows':n})
                 st.success(f'{n} new source rows archived')
-        except Exception as e: st.error('Archive rejected. Check file format, migration and existing source rows.')
+        except Exception as e:
+            code = getattr(e, 'sqlstate', None) or 'N/A'
+            st.error(f'Archive rejected: {type(e).__name__} (SQLSTATE: {code}). No successful import was confirmed.')
+            logging.getLogger(__name__).error('Archive import failed: %s SQLSTATE=%s', type(e).__name__, code)
     if rows:
         options=[(r['project'],r['source_file'],r['sheet']) for r in rows]
         selected=st.selectbox('View source sheet',options,format_func=lambda x:' / '.join(x))
