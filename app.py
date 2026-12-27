@@ -12,53 +12,41 @@ from exports import excel,pdf
 
 st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
-:root { --navy:#102944; --gold:#B8934E; }
-/* Hide hosting/developer chrome, preserve sidebar toggle and application controls. */
-#MainMenu, [data-testid="stMainMenu"], [data-testid="stToolbar"], [data-testid="stToolbarActions"], [data-testid="stDecoration"], [data-testid="stAppDeployButton"], .stDeployButton, footer {display:none!important;}
-
-[data-testid="stAppViewContainer"], [data-testid="stHeader"] {background:#f3f6fa;color:#102944;}
-[data-testid="stSidebar"] {background:#102944;border-right:1px solid #29445f;}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"], [data-testid="stSidebar"] label, [data-testid="stSidebar"] p {color:#eef3fa;}
-[data-testid="stSidebar"] [role="radiogroup"] {gap:4px;}
-[data-testid="stSidebar"] [role="radiogroup"] label {padding:8px 10px;border-radius:8px;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#294866;border-left:3px solid #d5b36c;}
-[data-testid="stMetric"] {background:white;border:1px solid #dce4ed;border-radius:12px;padding:16px;box-shadow:0 3px 10px #10294408;min-height:100px;}
-[data-testid="stMetricValue"] {font-size:clamp(17px,2vw,29px);color:#102944;font-weight:700;}
-[data-testid="stMetricLabel"] {color:#52677d;}
-.block-container {padding-top:3rem;max-width:1480px;padding-bottom:3rem;}
-h1,h2,h3 {letter-spacing:-.025em;color:#102944;}
-.hbd-banner {background:linear-gradient(110deg,#102944,#254c70);color:white;border-radius:14px;padding:24px 28px;border-left:5px solid #B8934E;margin-bottom:12px;}
-.hbd-banner strong{color:#e5c77f;font-size:11px;letter-spacing:.16em;}
-.hbd-banner h2{color:white;margin:6px 0;font-size:30px;}
-.hbd-banner p{color:#d5e2ef;margin:0;font-size:14px;}
-[data-testid="stForm"] {background:white;border:1px solid #dce4ed;border-radius:12px;padding:20px;}
-[data-testid="stDataFrame"] {border:1px solid #dce4ed;border-radius:10px;overflow:hidden;}
-button[kind="primary"],button[data-testid="stBaseButton-primary"] {background:#102944!important;border-color:#102944!important;color:white!important;}
-button[kind="secondary"],button[data-testid="stBaseButton-secondary"] {border-radius:8px;}
-[data-testid="stSidebar"] button {background:#294866;color:white;border-color:#526b83;}
-@media(max-width:700px){.block-container{padding:2.8rem 1rem 2rem}.hbd-banner{padding:18px}.hbd-banner h2{font-size:23px}}
- .hayat-brand{display:flex;align-items:center;gap:12px;margin:12px 0;color:#e5c77f;font-size:26px;letter-spacing:.12em}.hayat-brand span{border:2px solid #e5c77f;border-radius:8px;padding:3px 12px;font-weight:800}.hbd-banner{box-shadow:0 8px 24px #10294415}.stSelectbox [data-baseweb="select"]{border-radius:10px} [data-testid="stMetric"]{border-top:3px solid #B8934E}
-/* Consistent compact workspace; login retains its own overrides. */
-[data-testid="stAppViewContainer"], [data-testid="stHeader"]{background:#f8fafc;}
-.block-container{max-width:1200px;padding:2.5rem 2rem 2rem;}
-[data-testid="stVerticalBlock"]{gap:0.85rem;}
-[data-testid="stHorizontalBlock"]{gap:0.85rem;align-items:stretch;}
-[data-testid="stSidebar"] [role="radiogroup"] label{padding:6px 9px;border-radius:5px;}
-.hayat-brand{font-size:21px;gap:8px;margin:4px 0;}.hayat-brand svg{width:38px;height:38px;}
-.hbd-banner{background:#fff;color:#102944;border:1px solid #e1e7ef;border-left:3px solid #B8934E;border-radius:8px;padding:14px 18px;margin:0;box-shadow:none;}
-.hbd-banner strong{color:#76602f;font-size:10px;letter-spacing:.08em;}.hbd-banner h2{color:#102944;font-size:24px;margin:3px 0;padding:0;}.hbd-banner p{color:#52677d;font-size:12px;}
-[data-testid="stMetric"]{border:1px solid #e1e7ef;border-radius:8px;padding:12px;min-height:84px;box-shadow:none;height:100%;}
-[data-testid="stMetricValue"]{font-size:clamp(16px,1.6vw,23px);}
+#MainMenu,[data-testid="stMainMenu"],[data-testid="stToolbarActions"],[data-testid="stDecoration"],[data-testid="stAppDeployButton"],footer{display:none!important;}
+[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:#fff;color:#172b40;}
+[data-testid="stSidebar"]{background:#f7f8fa!important;border-right:1px solid #e1e5ea;}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]{background:#f7f8fa!important;}
+@media(min-width:768px){[data-testid="stSidebar"][aria-expanded="true"]{width:180px!important;min-width:180px!important;max-width:180px!important;}}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:0.35rem;}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:1px;}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:2px 6px;border-radius:4px;margin:0;min-height:24px;}
+[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#e3eaf2;color:#102944;font-weight:600;}
+[data-testid="stSidebar"] p{font-size:13px;color:#26384a;}
+.hayat-brand{display:flex;align-items:center;gap:8px;color:#102944;font-size:19px;letter-spacing:.1em;}.hayat-brand svg{width:30px;height:30px;color:#B8934E;}
+.block-container{max-width:1440px;padding:2.1rem 1rem .5rem;}
+[data-testid="stVerticalBlock"]{gap:.25rem;}
+[data-testid="stHorizontalBlock"]{gap:.65rem;align-items:center;}
+h1,h2,h3,h4{color:#102944;letter-spacing:0;padding:0!important;margin:0!important;}h1{font-size:1.55rem;}h2{font-size:1.2rem;}h3,h4{font-size:1rem;}
+[data-testid="stMetric"]{background:#fff;border:1px solid #e3e7ec;border-radius:5px;padding:4px 8px;min-height:0;box-shadow:none;}
+[data-testid="stMetricValue"]{font-size:clamp(13px,1.35vw,19px);font-weight:600;color:#102944;}
 [data-testid="stMetricValue"]>div{white-space:normal;overflow-wrap:anywhere;}
-[data-testid="stForm"]{border-radius:8px;padding:16px;box-shadow:none;}
-[data-testid="stDataFrame"]{border-radius:6px;}
-h1{font-size:1.65rem;}h2{font-size:1.35rem;}h3{font-size:1.1rem;}
-[data-testid="stWidgetLabel"] p{font-size:0.85rem;font-weight:500;}
-[data-baseweb="input"],[data-baseweb="select"]>div,[data-baseweb="textarea"]{border-radius:6px;}
-button[kind="primary"],button[kind="secondary"]{border-radius:6px;}
-[data-testid="stTabs"] [role="tablist"]{overflow-x:auto;gap:8px;}
-@media(max-width:700px){.block-container{padding:2.5rem 0.85rem 1.25rem;}.hbd-banner{padding:12px;}.hbd-banner h2{font-size:21px;}[data-testid="stForm"]{padding:12px;}[data-testid="stHorizontalBlock"]{gap:0.6rem;}[data-testid="stMetric"]{min-height:70px;padding:10px;}}
- </style>""",unsafe_allow_html=True)
+[data-testid="stMetricLabel"] p,[data-testid="stWidgetLabel"] p{font-size:12px;}
+[data-testid="stForm"]{border:1px solid #e3e7ec;border-radius:5px;padding:12px;box-shadow:none;}
+button[kind="primary"],button[data-testid="stBaseButton-primary"]{background:#102944!important;color:white!important;border-color:#102944!important;}
+button[kind="secondary"],button[data-testid="stBaseButton-secondary"]{border-radius:5px;min-height:28px;padding:4px 8px;}
+[data-testid="stDataFrame"]{border:1px solid #e3e7ec;border-radius:4px;}
+@media(max-width:700px){.block-container{padding:2.6rem .75rem 1rem;}[data-testid="stHorizontalBlock"]{gap:.4rem;} }
+[data-testid="stMain"] p,[data-testid="stMain"] label,[data-testid="stMain"] button{font-size:13px;}
+[data-testid="stMetric"] [data-testid="stMetricLabel"]{min-height:0;}
+[data-testid="stMetric"]{gap:0;}
+[data-testid="stWidgetLabel"]{min-height:0;margin-bottom:0;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.2rem;}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]{padding-top:0;}
+[data-testid="stMain"] [data-baseweb="select"]>div{min-height:30px;}
+[data-testid="stMain"] input{min-height:28px;}
+[data-testid="stMain"] [data-testid="stDateInput"] input{padding:4px 8px;}
+</style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
 def fail(e):
@@ -120,28 +108,30 @@ except Exception as e:
     st.stop()
 if "user" not in st.session_state:
     st.markdown("""<style>
-    [data-testid="stAppViewContainer"] {background:radial-gradient(ellipse at top,#254c70,#102944 72%);}
-    [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none!important;}
-    .block-container {max-width:420px!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:16px 20px!important;box-sizing:border-box;}
-    .block-container > [data-testid="stVerticalBlock"] {gap:8px;}
-    .login-brand{text-align:center;color:#e5c77f;line-height:1.15;}
-    .login-brand svg{display:block;margin:0 auto 4px;}
-    .login-brand strong{font-size:25px;letter-spacing:.18em;}
-    .login-brand h1{font-size:23px;color:white;margin:4px 0;padding:0;line-height:1.2;}
-    .login-brand p{font-size:12px;color:#dce6f0;margin:4px 0 8px;}
-    [data-testid="stForm"]{padding:18px!important;border-radius:16px;background:white;box-shadow:0 12px 36px #0003;}
-    [data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:10px;}
+    [data-testid="stAppViewContainer"], [data-testid="stMain"]{background:#f1f5f9!important;}
+    [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none!important;}
+    .block-container{max-width:390px!important;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
+    .block-container > [data-testid="stVerticalBlock"]{gap:8px;}
+    .login-brand{text-align:center;color:#102944;line-height:1.2;}
+    .login-brand svg{display:block;margin:0 auto 4px;color:#b59451;}
+    .login-brand strong{font-size:24px;letter-spacing:.18em;}
+    .login-brand h1{font-size:16px!important;color:#102944;margin:4px 0!important;}
+    .login-welcome{text-align:center;font-size:18px;font-weight:600;color:#102944;}
+    .login-sub{text-align:center;color:#64748b;font-size:12px;margin:3px 0 6px;}
+    [data-testid="stForm"]{padding:18px!important;border-radius:10px;background:white;border:1px solid #dce2ea;box-shadow:0 4px 18px #10294408;}
+    [data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:9px;}
     [data-testid="stTextInput"] label{color:#102944;font-weight:600;}
-    [data-testid="stFormSubmitButton"] button{min-height:42px;border-radius:8px;}
-    .login-foot{text-align:center;color:#dce6f0;font-size:11px;line-height:1.4;}
-    @media(max-height:550px){.block-container{padding:8px 16px!important}.login-brand svg{width:34px;height:34px}.login-brand strong{font-size:19px}.login-brand h1{font-size:18px}.login-brand p{display:none}[data-testid="stForm"]{padding:10px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px;}}
+    [data-testid="stFormSubmitButton"] button{min-height:40px;border-radius:6px;}
+    .login-foot{text-align:center;color:#64748b;font-size:11px;line-height:1.4;}
+    @media(max-height:550px){.block-container{padding:6px 12px!important}.login-brand svg{width:32px;height:32px}.login-brand strong{font-size:19px}.login-brand h1{font-size:13px!important}[data-testid="stForm"]{padding:10px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:4px;}.login-sub{margin:0}.login-welcome{font-size:15px;}}
     </style>""",unsafe_allow_html=True)
-    st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1><p>Authorized staff portal</p></div>',unsafe_allow_html=True)
     with st.form("login"):
+        st.markdown('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Welcome back</div><div class="login-sub">Sign in to your workspace</div>',unsafe_allow_html=True)
         un=st.text_input("Username",max_chars=40,placeholder="Enter username")
         pw=st.text_input("Password",type="password",max_chars=128,placeholder="Enter password")
         submit=st.form_submit_button("Sign in",type="primary",use_container_width=True)
-    st.markdown('<div class="login-foot">Hayat Builders &amp; Developers'+(' · Demo environment' if demo else '')+'</div>',unsafe_allow_html=True)
+        st.markdown('<div class="login-foot">Authorized staff access</div>',unsafe_allow_html=True)
+    st.markdown('<div class="login-foot">© 2026 Hayat Builders &amp; Developers'+(' · Demo environment' if demo else '')+'</div>',unsafe_allow_html=True)
     if submit:
         try:
             if time.time()-st.session_state.get("last_attempt",0)<2: st.error("Please wait before trying again.")
@@ -152,7 +142,7 @@ if "user" not in st.session_state:
                 st.error("Sign in failed. Check credentials or try later.")
         except Exception as e: fail(e)
     st.stop()
-if demo: st.caption("Evaluation environment · Fictional data only · PKR")
+
 session=st.session_state.user
 if time.time()-st.session_state.get("activity",0)>1800 or time.time()-st.session_state.get("login_time",0)>28800:
     st.session_state.clear();st.rerun()
@@ -162,7 +152,7 @@ st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
     st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.4.6")
+    st.caption("RENTAL & HESCO · V3.4.9")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
@@ -170,7 +160,7 @@ with st.sidebar:
     icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
     icons["Electricity archive"]="▤"
     if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
-    page=st.radio("Navigation",pages,key="navigation",format_func=lambda x:f"{icons[x]}   {x}",label_visibility="collapsed")
+    page=st.radio("Navigation",pages,key="navigation",label_visibility="collapsed")
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
 def go(page_name, profile_tab=None):
     st.session_state.navigation=page_name
@@ -217,9 +207,9 @@ try:
     scope={p["id"]:p["name"] for p in all_projects}
     if st.session_state.get("global_project") not in [None,*scope]: st.session_state.global_project=None
     left,right=st.columns([3,2])
-    left.markdown("**Hayat Rental & HESCO**")
-    pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project")
-    st.markdown('<div class="hbd-banner"><strong>HAYAT RENTAL &amp; HESCO</strong><h2>'+page+'</h2><p>Rental &amp; HESCO workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
+    left.markdown("## "+page+(" · Demo" if demo else ""))
+    pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project",label_visibility="collapsed")
+
     projects=[p for p in all_projects if pid is None or p["id"]==pid]
     def scoped(rows): return [r for r in rows if pid is None or r["project_id"]==pid]
     floors=scoped(store.floors(session)) if page in ("Floors","Shops / units") else []
@@ -229,13 +219,6 @@ try:
     if not projects and not admin:
         st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
-        st.subheader("Portfolio overview" if page=="Dashboard" else "Reports & recovery")
-        if page=="Dashboard":
-            st.markdown("#### Quick actions")
-            actions=[("Add customer","Customers",None),("Add unit","Shops / units",None),("Post rent","Customer profile","Rent charge"),("HESCO bill","Customer profile","HESCO bill"),("Receive payment","Customer profile","Receive payment")]
-            actions=[a for a in actions if a[1] in pages]
-            for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
-                col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
         start,end=get_dates()
         aa=[a for a in agreements if pid is None or a["project_id"]==pid]
         uu=[u for u in units if pid is None or u["project_id"]==pid]
@@ -248,7 +231,13 @@ try:
         outstanding=sum((max(ZERO,r["rent_closing"])+max(ZERO,r["hesco_closing"]) for r in rows),ZERO)
         advances=sum((max(ZERO,-r["rent_closing"])+max(ZERO,-r["hesco_closing"]) for r in rows),ZERO)
         metric_row([("Rent net balance",pk(total("rent_closing"))),("HESCO net balance",pk(total("hesco_closing"))),("Gross outstanding",pk(outstanding)),("Advances",pk(advances))])
-        st.caption("As of selected closing date. Net balance includes advances; charges and collections use posting date. Recovery ratio is collections / charges for period (not allocation to individual bills).")
+        if page=="Dashboard":
+            actions=[("Add customer","Customers",None),("Add unit","Shops / units",None),("Post rent","Customer profile","Rent charge"),("HESCO bill","Customer profile","HESCO bill"),("Receive payment","Customer profile","Receive payment")]
+            actions=[a for a in actions if a[1] in pages]
+            for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
+                col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
+        with st.expander("Calculation notes",expanded=False):
+            st.caption("As of selected closing date. Net balance includes advances; charges and collections use posting date. Recovery ratio is collections / charges for period (not allocation to individual bills).")
         if page=="Dashboard":
             l,r=st.columns([3,2])
             with l:
@@ -256,7 +245,7 @@ try:
                 chart={}
                 for x in rows:
                     z=chart.setdefault(x["project"],[ZERO,ZERO]);z[0]+=x["rent_billed"]+x["hesco_billed"];z[1]+=x["rent_received"]+x["hesco_received"]
-                if chart: st.bar_chart(pd.DataFrame.from_dict(chart,orient="index",columns=["Billed","Received"]).astype(float),color=["#B8934E","#244C72"])
+                if chart: st.bar_chart(pd.DataFrame.from_dict(chart,orient="index",columns=["Billed","Received"]).astype(float),color=["#B8934E","#244C72"],height=130)
                 else: st.info("No charges posted yet.")
             with r:
                 st.markdown("#### Collection ratios")
@@ -264,21 +253,26 @@ try:
                     ratio=float(paid/billed) if billed else 0
                     st.write(f"{label}: {ratio:.1%}" if billed else f"{label}: no billed amount")
                     st.progress(min(1.0,max(0.0,ratio)))
-        st.markdown("#### Agreement-wise balances")
-        keys=["project","shop","tenant","shop_id","rent_opening","rent_billed","rent_received","rent_closing","hesco_opening","hesco_billed","hesco_received","hesco_closing","total"]
-        headers=["Project","Unit","Customer","Agreement ID","Rent opening","Rent billed","Rent received","Rent closing","HESCO opening","HESCO billed","HESCO received","HESCO closing","Net total"]
-        only=st.checkbox("Outstanding accounts only")
-        visible=[x for x in rows if not only or x["rent_closing"]>0 or x["hesco_closing"]>0]
-        dataframe([{h:x[k] for h,k in zip(headers,keys)} for x in visible])
-        downloads("Agreement-wise recovery summary",f"{start} to {end} | PKR",headers,[[x[k] for k in keys] for x in visible])
-        ids={a["id"] for a in aa}
-        payments=[x for x in es if x["agreement_id"] in ids and x["kind"]=="Payment" and start<=x["entry_date"]<=end]
-        st.markdown("#### Recent payments" if page=="Dashboard" else "#### Cash / bank collection")
-        if page=="Dashboard": dataframe(list(reversed(payments[-10:])),["entry_date","project","shop_no","tenant","account","amount","mode"])
+        if page=="Dashboard":
+            details=st.expander("Detailed balances & recent payments",expanded=False)
         else:
-            dataframe([{"Mode":m,"Rent":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")])
-            st.markdown("#### Agreements expiring in 30 days")
-            dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
+            details=st.container()
+        with details:
+            st.markdown("#### Agreement-wise balances")
+            keys=["project","shop","tenant","shop_id","rent_opening","rent_billed","rent_received","rent_closing","hesco_opening","hesco_billed","hesco_received","hesco_closing","total"]
+            headers=["Project","Unit","Customer","Agreement ID","Rent opening","Rent billed","Rent received","Rent closing","HESCO opening","HESCO billed","HESCO received","HESCO closing","Net total"]
+            only=st.checkbox("Outstanding accounts only")
+            visible=[x for x in rows if not only or x["rent_closing"]>0 or x["hesco_closing"]>0]
+            dataframe([{h:x[k] for h,k in zip(headers,keys)} for x in visible])
+            downloads("Agreement-wise recovery summary",f"{start} to {end} | PKR",headers,[[x[k] for k in keys] for x in visible])
+            ids={a["id"] for a in aa}
+            payments=[x for x in es if x["agreement_id"] in ids and x["kind"]=="Payment" and start<=x["entry_date"]<=end]
+            st.markdown("#### Recent payments" if page=="Dashboard" else "#### Cash / bank collection")
+            if page=="Dashboard": dataframe(list(reversed(payments[-10:])),["entry_date","project","shop_no","tenant","account","amount","mode"])
+            else:
+                dataframe([{"Mode":m,"Rent":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")])
+                st.markdown("#### Agreements expiring in 30 days")
+                dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
     elif page=="Electricity archive" and admin:
         from electricity_archive import archive_page
         archive_page(store,session,scope.get(pid))
