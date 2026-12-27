@@ -35,6 +35,7 @@ class ERP(Store):
             return c.execute("SELECT f.*,p.name AS project FROM hbd.floors f JOIN hbd.projects p ON p.id=f.project_id WHERE (%s::bigint[] IS NULL OR f.project_id=ANY(%s::bigint[])) ORDER BY p.name,f.name",(ids,ids)).fetchall()
     def add_floor(self,session,pid,name):
         with self.connect() as c:
+            self._scope(c,session,admin=True)
             u=self._project(c,session,pid)
             r=c.execute("INSERT INTO hbd.floors(project_id,name) VALUES(%s,%s) RETURNING id",(pid,clean(name,100,True))).fetchone()
             self.log(c,u["id"],"Floor created",{"project_id":pid,**r});return r["id"]
@@ -119,6 +120,7 @@ class ERP(Store):
     def generate_rent(self,session,pid,month):
         month=month_start(month)
         with self.connect() as c:
+            self._scope(c,session,admin=True)
             self._project(c,session,pid)
             agreements=c.execute("""SELECT a.* FROM hbd.agreements a JOIN hbd.shops s ON s.id=a.shop_id WHERE s.project_id=%s
              AND a.start_date<=%s AND (a.end_date IS NULL OR a.end_date>=%s) AND a.monthly_rent>0 ORDER BY a.shop_id,a.start_date,a.id FOR UPDATE OF a,s""",(pid,month_end(month),month)).fetchall()

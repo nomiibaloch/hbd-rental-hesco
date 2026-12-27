@@ -13,6 +13,9 @@ from exports import excel,pdf
 st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
 :root { --navy:#102944; --gold:#B8934E; }
+/* Hide hosting/developer chrome, preserve sidebar toggle and application controls. */
+#MainMenu, [data-testid="stMainMenu"], [data-testid="stToolbar"], [data-testid="stToolbarActions"], [data-testid="stDecoration"], [data-testid="stAppDeployButton"], .stDeployButton, footer {display:none!important;}
+
 [data-testid="stAppViewContainer"], [data-testid="stHeader"] {background:#f3f6fa;color:#102944;}
 [data-testid="stSidebar"] {background:#102944;border-right:1px solid #29445f;}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"], [data-testid="stSidebar"] label, [data-testid="stSidebar"] p {color:#eef3fa;}
@@ -34,7 +37,28 @@ button[kind="primary"],button[data-testid="stBaseButton-primary"] {background:#1
 button[kind="secondary"],button[data-testid="stBaseButton-secondary"] {border-radius:8px;}
 [data-testid="stSidebar"] button {background:#294866;color:white;border-color:#526b83;}
 @media(max-width:700px){.block-container{padding:2.8rem 1rem 2rem}.hbd-banner{padding:18px}.hbd-banner h2{font-size:23px}}
- .hayat-brand{display:flex;align-items:center;gap:12px;margin:12px 0;color:#e5c77f;font-size:26px;letter-spacing:.12em}.hayat-brand span{border:2px solid #e5c77f;border-radius:8px;padding:3px 12px;font-weight:800}.hbd-banner{box-shadow:0 8px 24px #10294415}.stSelectbox [data-baseweb="select"]{border-radius:10px} [data-testid="stMetric"]{border-top:3px solid #B8934E} </style>""",unsafe_allow_html=True)
+ .hayat-brand{display:flex;align-items:center;gap:12px;margin:12px 0;color:#e5c77f;font-size:26px;letter-spacing:.12em}.hayat-brand span{border:2px solid #e5c77f;border-radius:8px;padding:3px 12px;font-weight:800}.hbd-banner{box-shadow:0 8px 24px #10294415}.stSelectbox [data-baseweb="select"]{border-radius:10px} [data-testid="stMetric"]{border-top:3px solid #B8934E}
+/* Consistent compact workspace; login retains its own overrides. */
+[data-testid="stAppViewContainer"], [data-testid="stHeader"]{background:#f8fafc;}
+.block-container{max-width:1200px;padding:2.5rem 2rem 2rem;}
+[data-testid="stVerticalBlock"]{gap:0.85rem;}
+[data-testid="stHorizontalBlock"]{gap:0.85rem;align-items:stretch;}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:6px 9px;border-radius:5px;}
+.hayat-brand{font-size:21px;gap:8px;margin:4px 0;}.hayat-brand svg{width:38px;height:38px;}
+.hbd-banner{background:#fff;color:#102944;border:1px solid #e1e7ef;border-left:3px solid #B8934E;border-radius:8px;padding:14px 18px;margin:0;box-shadow:none;}
+.hbd-banner strong{color:#76602f;font-size:10px;letter-spacing:.08em;}.hbd-banner h2{color:#102944;font-size:24px;margin:3px 0;padding:0;}.hbd-banner p{color:#52677d;font-size:12px;}
+[data-testid="stMetric"]{border:1px solid #e1e7ef;border-radius:8px;padding:12px;min-height:84px;box-shadow:none;height:100%;}
+[data-testid="stMetricValue"]{font-size:clamp(16px,1.6vw,23px);}
+[data-testid="stMetricValue"]>div{white-space:normal;overflow-wrap:anywhere;}
+[data-testid="stForm"]{border-radius:8px;padding:16px;box-shadow:none;}
+[data-testid="stDataFrame"]{border-radius:6px;}
+h1{font-size:1.65rem;}h2{font-size:1.35rem;}h3{font-size:1.1rem;}
+[data-testid="stWidgetLabel"] p{font-size:0.85rem;font-weight:500;}
+[data-baseweb="input"],[data-baseweb="select"]>div,[data-baseweb="textarea"]{border-radius:6px;}
+button[kind="primary"],button[kind="secondary"]{border-radius:6px;}
+[data-testid="stTabs"] [role="tablist"]{overflow-x:auto;gap:8px;}
+@media(max-width:700px){.block-container{padding:2.5rem 0.85rem 1.25rem;}.hbd-banner{padding:12px;}.hbd-banner h2{font-size:21px;}[data-testid="stForm"]{padding:12px;}[data-testid="stHorizontalBlock"]{gap:0.6rem;}[data-testid="stMetric"]{min-height:70px;padding:10px;}}
+ </style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
 def fail(e):
@@ -138,10 +162,11 @@ st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
     st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.4.2")
+    st.caption("RENTAL & HESCO · V3.4.6")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
+    else: pages=["Dashboard","Shops / units","Customers","Agreements","Customer profile"]
     icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
     icons["Electricity archive"]="▤"
     if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
@@ -192,9 +217,9 @@ try:
     scope={p["id"]:p["name"] for p in all_projects}
     if st.session_state.get("global_project") not in [None,*scope]: st.session_state.global_project=None
     left,right=st.columns([3,2])
-    left.caption("HAYAT  /  "+page)
+    left.markdown("**Hayat Rental & HESCO**")
     pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project")
-    st.markdown('<div class="hbd-banner"><strong>HAYAT RENTAL &amp; HESCO / V3.4</strong><h2>'+page+'</h2><p>Rental &amp; HESCO workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
+    st.markdown('<div class="hbd-banner"><strong>HAYAT RENTAL &amp; HESCO</strong><h2>'+page+'</h2><p>Rental &amp; HESCO workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
     projects=[p for p in all_projects if pid is None or p["id"]==pid]
     def scoped(rows): return [r for r in rows if pid is None or r["project_id"]==pid]
     floors=scoped(store.floors(session)) if page in ("Floors","Shops / units") else []
@@ -208,6 +233,7 @@ try:
         if page=="Dashboard":
             st.markdown("#### Quick actions")
             actions=[("Add customer","Customers",None),("Add unit","Shops / units",None),("Post rent","Customer profile","Rent charge"),("HESCO bill","Customer profile","HESCO bill"),("Receive payment","Customer profile","Receive payment")]
+            actions=[a for a in actions if a[1] in pages]
             for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
                 col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
         start,end=get_dates()
@@ -253,17 +279,17 @@ try:
             dataframe([{"Mode":m,"Rent":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="Rent"),ZERO),"HESCO":sum((x["amount"] for x in payments if x["mode"]==m and x["account"]=="HESCO"),ZERO)} for m in ("Cash","Bank","Other")])
             st.markdown("#### Agreements expiring in 30 days")
             dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
-    elif page=="Electricity archive":
+    elif page=="Electricity archive" and admin:
         from electricity_archive import archive_page
         archive_page(store,session,scope.get(pid))
-    elif page=="Projects":
+    elif page=="Projects" and admin:
         st.subheader("Projects")
         if admin:
             with st.form("add_project",clear_on_submit=True):
                 name=st.text_input("Project name")
                 if st.form_submit_button("Add project",type="primary"):perform(lambda:store.add_project(session,name))
         dataframe(projects,["id","name"])
-    elif page=="Floors":
+    elif page=="Floors" and admin:
         st.subheader("Floor register")
         p=pchoose(projects,"floor_project")
         if p:
@@ -352,7 +378,7 @@ try:
                         headers=["Particulars","Details"];rr=[["Receipt no.",f"HBD-{e['id']:06d}"],["Date",e["entry_date"]],["Customer",a["tenant"]],["Project / Floor / Unit",f"{a['project']} / {a['floor']} / {a['shop_no']}"],["Account",e["account"]],["Amount (PKR)",e["amount"]],["Mode",e["mode"]],["Reference",e["reference"]],["Recorded by",e["operator"]]]
                         dataframe([dict(zip(headers,x)) for x in rr])
                         st.download_button("Download payment receipt PDF",pdf("Payment receipt",f"HBD-{e['id']:06d} | PKR",headers,rr),f"HBD-receipt-{e['id']}.pdf","application/pdf")
-    elif page=="Monthly rent":
+    elif page=="Monthly rent" and admin:
         st.subheader("Generate monthly rent")
         p=pchoose(projects,"generate_project")
         if p:
@@ -362,7 +388,7 @@ try:
                 if st.form_submit_button("Generate rent",type="primary"):
                     if confirm:perform(lambda:store.generate_rent(session,p["id"],month),"Rent generation result")
                     else:st.error("Confirm first.")
-    elif page=="User management":
+    elif page=="User management" and admin:
         st.subheader("Users & project access")
         with st.form("new_user",clear_on_submit=True):
             a,b=st.columns(2);un=a.text_input("Username");pw=b.text_input("Initial password (12+ characters)",type="password");role=a.selectbox("Role",["staff","admin"])
@@ -386,7 +412,7 @@ try:
             else:st.info("Admin has all-project access.")
         st.markdown("#### User directory")
         dataframe(users,["username","role","active"])
-    elif page=="Audit & corrections":
+    elif page=="Audit & corrections" and admin:
         st.subheader("Corrections & audit")
         a=pick("Agreement",agreements,agreement_label,"void_agreement")
         if a:
