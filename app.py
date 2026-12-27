@@ -10,7 +10,7 @@ from erp import ERP
 from core import *
 from exports import excel,pdf
 
-st.set_page_config(page_title="HBD | Property ERP",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
+st.set_page_config(page_title="Hayat Rental & HESCO",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
 :root { --navy:#102944; --gold:#B8934E; }
 [data-testid="stAppViewContainer"], [data-testid="stHeader"] {background:#f3f6fa;color:#102944;}
@@ -34,7 +34,7 @@ button[kind="primary"],button[data-testid="stBaseButton-primary"] {background:#1
 button[kind="secondary"],button[data-testid="stBaseButton-secondary"] {border-radius:8px;}
 [data-testid="stSidebar"] button {background:#294866;color:white;border-color:#526b83;}
 @media(max-width:700px){.block-container{padding:2.8rem 1rem 2rem}.hbd-banner{padding:18px}.hbd-banner h2{font-size:23px}}
-</style>""",unsafe_allow_html=True)
+ .hayat-brand{display:flex;align-items:center;gap:12px;margin:12px 0;color:#e5c77f;font-size:26px;letter-spacing:.12em}.hayat-brand span{border:2px solid #e5c77f;border-radius:8px;padding:3px 12px;font-weight:800}.hbd-banner{box-shadow:0 8px 24px #10294415}.stSelectbox [data-baseweb="select"]{border-radius:10px} [data-testid="stMetric"]{border-top:3px solid #B8934E} </style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
 def fail(e):
@@ -58,8 +58,8 @@ def dataframe(rows,cols=None):
     st.dataframe(df,hide_index=True,use_container_width=True)
 def downloads(title,subtitle,headers,rows):
     c1,c2=st.columns(2)
-    c1.download_button("Download Excel",excel(title,headers,rows),"HBD_report.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    c2.download_button("Download PDF",pdf(title,subtitle,headers,rows),"HBD_report.pdf","application/pdf")
+    c1.download_button("Download Excel",excel(title,headers,rows),"Hayat_report.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    c2.download_button("Download PDF",pdf(title,subtitle,headers,rows),"Hayat_report.pdf","application/pdf")
 def amount_input(label, value=0.0, **kw):
     return st.number_input(label,min_value=0.0,max_value=999999999999.99,step=100.0,value=float(value),format="%.2f",**kw)
 def display_shop(s): return f"{s['project']} / {s['shop_no']} — {s['tenant']}"
@@ -96,7 +96,7 @@ except Exception as e:
     st.stop()
 if demo: st.caption("Evaluation environment · Fictional data only · PKR")
 if "user" not in st.session_state:
-    st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Property Management ERP</h2><p>Rental • Utilities • Customer accounts</p></div>',unsafe_allow_html=True)
+    st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Hayat Rental &amp; HESCO</h2><p>Rental • Utilities • Customer accounts</p></div>',unsafe_allow_html=True)
     st.subheader("Welcome back")
     st.caption("Sign in with your authorized staff account.")
     with st.form("login"):
@@ -120,8 +120,8 @@ except Exception: st.session_state.clear();st.rerun()
 st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
-    st.markdown("### HBD  /  ERP")
-    st.caption("PROPERTY MANAGEMENT · V3.1")
+    st.markdown('<div class="hayat-brand"><span>H</span><b>HAYAT</b></div>',unsafe_allow_html=True)
+    st.caption("RENTAL & HESCO · V3.4")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
@@ -134,7 +134,6 @@ def go(page_name, profile_tab=None):
     st.session_state.navigation=page_name
     if profile_tab is not None: st.session_state.profile_tab=profile_tab
 
-st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS / V3.1</strong><h2>'+page+'</h2><p>Property management workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
 if "flash" in st.session_state: st.success(st.session_state.pop("flash"))
 
 def pick(label,rows,fmt,key):
@@ -172,11 +171,19 @@ def ledger_view(a,records):
     out.append([end,kind,"Closing","Carried forward",ZERO,ZERO,closing,"",""])
     downloads(f"{kind} agreement ledger",f"{agreement_label(a)} | {start} to {end} | PKR",headers,out)
 try:
-    projects=store.projects(session)
-    floors=store.floors(session) if page in ("Floors","Shops / units") else []
-    units=store.units(session) if page in ("Dashboard","Reports","Shops / units","Agreements") else []
-    customers=store.customers(session) if page in ("Customers","Agreements","Customer profile") else []
-    agreements=store.agreements(session) if page in ("Dashboard","Reports","Shops / units","Agreements","Customer profile","Audit & corrections") else []
+    all_projects=store.projects(session)
+    scope={p["id"]:p["name"] for p in all_projects}
+    if st.session_state.get("global_project") not in [None,*scope]: st.session_state.global_project=None
+    left,right=st.columns([3,2])
+    left.caption("HAYAT  /  "+page)
+    pid=right.selectbox("Select project",[None,*scope],format_func=lambda x:"All Projects" if x is None else scope[x],key="global_project")
+    st.markdown('<div class="hbd-banner"><strong>HAYAT RENTAL &amp; HESCO / V3.4</strong><h2>'+page+'</h2><p>Rental &amp; HESCO workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
+    projects=[p for p in all_projects if pid is None or p["id"]==pid]
+    def scoped(rows): return [r for r in rows if pid is None or r["project_id"]==pid]
+    floors=scoped(store.floors(session)) if page in ("Floors","Shops / units") else []
+    units=scoped(store.units(session)) if page in ("Dashboard","Reports","Shops / units","Agreements") else []
+    customers=scoped(store.customers(session)) if page in ("Customers","Agreements","Customer profile") else []
+    agreements=scoped(store.agreements(session)) if page in ("Dashboard","Reports","Shops / units","Agreements","Customer profile","Audit & corrections") else []
     if not projects and not admin:
         st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
@@ -187,8 +194,6 @@ try:
             for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
                 col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
         start,end=get_dates()
-        scope={p["id"]:p["name"] for p in projects}
-        pid=st.selectbox("Project filter",[None,*scope],format_func=lambda x:"All permitted projects" if x is None else scope[x])
         aa=[a for a in agreements if pid is None or a["project_id"]==pid]
         uu=[u for u in units if pid is None or u["project_id"]==pid]
         es=store.entries(session)
@@ -233,7 +238,7 @@ try:
             dataframe([{"Project":x["project"],"Unit":x["shop_no"],"Customer":x["tenant"],"Expiry":x["end_date"]} for x in aa if x["end_date"] and TODAY<=x["end_date"]<=TODAY+timedelta(days=30)])
     elif page=="Electricity archive":
         from electricity_archive import archive_page
-        archive_page(store,session)
+        archive_page(store,session,scope.get(pid))
     elif page=="Projects":
         st.subheader("Projects")
         if admin:
@@ -356,7 +361,7 @@ try:
                 if st.form_submit_button("Save status / password"):perform(lambda:store.set_user(session,target["id"],active,pw or None))
             if target["role"]=="staff":
                 st.markdown("#### Assign projects")
-                options={p["id"]:p["name"] for p in projects}
+                options={p["id"]:p["name"] for p in all_projects}
                 old=store.assignments(session,target["id"])
                 with st.form("assign_"+str(target["id"])):
                     ids=st.multiselect("Assigned projects",list(options),default=[i for i in old if i in options],format_func=lambda x:options[x])

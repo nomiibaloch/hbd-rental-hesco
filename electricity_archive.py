@@ -4,7 +4,7 @@ import streamlit as st
 import pandas as pd
 from psycopg.types.json import Jsonb
 
-def archive_page(store, session):
+def archive_page(store, session, selected_project=None):
     st.subheader('Historical electricity archive')
     st.warning('Review-only archive. No rent or HESCO ledger postings are created. Combined units remain intact.')
     with store.connect() as c:
@@ -12,6 +12,7 @@ def archive_page(store, session):
         if not c.execute("SELECT to_regclass('hbd.electricity_archive') AS t").fetchone()['t']:
             st.info('Run migration_v33.sql first.'); return
         rows=c.execute('SELECT project, source_file, sheet, count(*) AS rows FROM hbd.electricity_archive GROUP BY 1,2,3 ORDER BY 1,2,3').fetchall()
+    if selected_project is not None: rows=[r for r in rows if r["project"]==selected_project]
     if rows: st.dataframe(pd.DataFrame(rows),hide_index=True)
     upload=st.file_uploader('Upload prepared electricity_archive.json',type=['json'])
     if upload:
