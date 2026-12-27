@@ -10,18 +10,30 @@ from erp import ERP
 from core import *
 from exports import excel,pdf
 
-st.set_page_config(page_title="HBD Rental & HESCO",page_icon="H",layout="wide")
+st.set_page_config(page_title="HBD | Property ERP",page_icon="🏢",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""<style>
 :root { --navy:#102944; --gold:#B8934E; }
-[data-testid="stSidebar"] {background:#102944;border-right:3px solid #B8934E;}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] label {color:#F5F7FA;}
-[data-testid="stMetric"]{background:#fff;border:1px solid #DFE5ED;border-top:3px solid #B8934E;border-radius:12px;padding:16px;box-shadow:0 3px 11px #10294409;}
-[data-testid="stMetricValue"] {font-size:clamp(18px,2.3vw,30px);color:#102944;}
-.block-container {padding-top:1.8rem;max-width:1480px;}
-h1,h2,h3 {letter-spacing:-.025em;}
-.hbd-banner {background:#102944;color:white;border-radius:12px;padding:20px 24px;border-left:6px solid #B8934E;margin-bottom:16px;}
-.hbd-banner strong{color:#E5C77F;font-size:13px;letter-spacing:.15em;}
-.hbd-banner h2{color:white;margin:4px 0 0;font-size:28px;}
+[data-testid="stAppViewContainer"], [data-testid="stHeader"] {background:#f3f6fa;color:#102944;}
+[data-testid="stSidebar"] {background:#102944;border-right:1px solid #29445f;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"], [data-testid="stSidebar"] label, [data-testid="stSidebar"] p {color:#eef3fa;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:4px;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:8px 10px;border-radius:8px;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#294866;border-left:3px solid #d5b36c;}
+[data-testid="stMetric"] {background:white;border:1px solid #dce4ed;border-radius:12px;padding:16px;box-shadow:0 3px 10px #10294408;min-height:100px;}
+[data-testid="stMetricValue"] {font-size:clamp(17px,2vw,29px);color:#102944;font-weight:700;}
+[data-testid="stMetricLabel"] {color:#52677d;}
+.block-container {padding-top:3rem;max-width:1480px;padding-bottom:3rem;}
+h1,h2,h3 {letter-spacing:-.025em;color:#102944;}
+.hbd-banner {background:linear-gradient(110deg,#102944,#254c70);color:white;border-radius:14px;padding:24px 28px;border-left:5px solid #B8934E;margin-bottom:12px;}
+.hbd-banner strong{color:#e5c77f;font-size:11px;letter-spacing:.16em;}
+.hbd-banner h2{color:white;margin:6px 0;font-size:30px;}
+.hbd-banner p{color:#d5e2ef;margin:0;font-size:14px;}
+[data-testid="stForm"] {background:white;border:1px solid #dce4ed;border-radius:12px;padding:20px;}
+[data-testid="stDataFrame"] {border:1px solid #dce4ed;border-radius:10px;overflow:hidden;}
+button[kind="primary"],button[data-testid="stBaseButton-primary"] {background:#102944!important;border-color:#102944!important;color:white!important;}
+button[kind="secondary"],button[data-testid="stBaseButton-secondary"] {border-radius:8px;}
+[data-testid="stSidebar"] button {background:#294866;color:white;border-color:#526b83;}
+@media(max-width:700px){.block-container{padding:2.8rem 1rem 2rem}.hbd-banner{padding:18px}.hbd-banner h2{font-size:23px}}
 </style>""",unsafe_allow_html=True)
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
@@ -67,7 +79,7 @@ def metric_row(values):
     for col,(label,val) in zip(c,values): col.metric(label,val)
 
 from erp_core import agreement_summary, occupancy
-st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Rental &amp; Utility ERP</h2></div>',unsafe_allow_html=True)
+
 try:
     demo=bool(st.secrets.get("demo_mode",True))
     store=ERP(st.secrets["postgres"])
@@ -79,7 +91,9 @@ except Exception as e:
     st.stop()
 if demo: st.caption("Evaluation environment · Fictional data only · PKR")
 if "user" not in st.session_state:
-    st.subheader("Staff sign in")
+    st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS</strong><h2>Property Management ERP</h2><p>Rental • Utilities • Customer accounts</p></div>',unsafe_allow_html=True)
+    st.subheader("Welcome back")
+    st.caption("Sign in with your authorized staff account.")
     with st.form("login"):
         un=st.text_input("Username",max_chars=40);pw=st.text_input("Password",type="password",max_chars=128)
         submit=st.form_submit_button("Sign in",type="primary")
@@ -101,12 +115,20 @@ except Exception: st.session_state.clear();st.rerun()
 st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
-    st.markdown("### HBD  |  ERP")
+    st.markdown("### HBD  /  ERP")
+    st.caption("PROPERTY MANAGEMENT · V3.1")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections"]
-    page=st.radio("Navigation",pages,key="navigation",label_visibility="collapsed")
+    icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
+    if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
+    page=st.radio("Navigation",pages,key="navigation",format_func=lambda x:f"{icons[x]}   {x}",label_visibility="collapsed")
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
+def go(page_name, profile_tab=None):
+    st.session_state.navigation=page_name
+    if profile_tab is not None: st.session_state.profile_tab=profile_tab
+
+st.markdown('<div class="hbd-banner"><strong>HAYAT BUILDERS &amp; DEVELOPERS / V3.1</strong><h2>'+page+'</h2><p>Property management workspace · '+TODAY.strftime("%d %B %Y")+'</p></div>',unsafe_allow_html=True)
 if "flash" in st.session_state: st.success(st.session_state.pop("flash"))
 
 def pick(label,rows,fmt,key):
@@ -150,6 +172,11 @@ try:
         st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
         st.subheader("Portfolio overview" if page=="Dashboard" else "Reports & recovery")
+        if page=="Dashboard":
+            st.markdown("#### Quick actions")
+            actions=[("Add customer","Customers",None),("Add unit","Shops / units",None),("Post rent","Customer profile","Rent charge"),("HESCO bill","Customer profile","HESCO bill"),("Receive payment","Customer profile","Receive payment")]
+            for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
+                col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
         start,end=get_dates()
         scope={p["id"]:p["name"] for p in projects}
         pid=st.selectbox("Project filter",[None,*scope],format_func=lambda x:"All permitted projects" if x is None else scope[x])
@@ -219,8 +246,9 @@ try:
                 with st.form("unit",clear_on_submit=True):
                     a,b=st.columns(2);no=a.text_input("Shop / unit number");area=b.number_input("Area (sq ft)",min_value=0.0,step=10.0)
                     if st.form_submit_button("Add unit",type="primary"):perform(lambda:store.add_unit(session,p["id"],f["id"],no,area))
+            q=st.text_input("Search unit number or floor",key="unit_search").strip().casefold()
             occupied={a["shop_id"] for a in agreements if date_status(a)=="Active"}
-            dataframe([{**x,"Status":"Rented" if x["id"] in occupied else "Vacant"} for x in units if x["project_id"]==p["id"]],["project","floor","shop_no","area_sqft","Status"])
+            dataframe([{**x,"Status":"Rented" if x["id"] in occupied else "Vacant"} for x in units if x["project_id"]==p["id"] and (not q or q in str(x["shop_no"]).casefold() or q in str(x["floor"]).casefold())],["project","floor","shop_no","area_sqft","Status"])
     elif page=="Customers":
         st.subheader("Customer register")
         p=pchoose(projects,"customer_project")
@@ -231,7 +259,9 @@ try:
                 phone=a.text_input("Phone (demo only)");cnic=b.text_input("CNIC (fictional only)")
                 address=st.text_area("Address (optional)")
                 if st.form_submit_button("Add customer",type="primary"):perform(lambda:store.add_customer(session,p["id"],name,guardian,phone,cnic,address))
-            dataframe([x for x in customers if x["project_id"]==p["id"]],["id","project","name","guardian","phone"])
+            st.markdown("#### Customer directory")
+            q=st.text_input("Search name, guardian or phone",key="customer_search").strip().casefold()
+            dataframe([x for x in customers if x["project_id"]==p["id"] and (not q or any(q in str(x.get(k,"")).casefold() for k in ("name","guardian","phone")))],["id","project","name","guardian","phone"])
     elif page=="Agreements":
         st.subheader("Rental agreements")
         p=pchoose(projects,"agr_project")
@@ -268,7 +298,8 @@ try:
                 metric_row([("Monthly rent",pk(a["monthly_rent"])),("Deposit reference",pk(a["deposit"])),("Rent balance",pk(rr["rent_closing"])),("HESCO balance",pk(rr["hesco_closing"]))])
                 profile_tabs=["Rent charge","HESCO bill","Receive payment","Ledger","Receipt"]
                 if admin: profile_tabs.append("Opening arrears")
-                tab=st.segmented_control("Account workspace",profile_tabs,default="Ledger",key="profile_tab")
+                if st.session_state.get("profile_tab") not in profile_tabs: st.session_state.profile_tab="Ledger"
+                tab=st.segmented_control("Account workspace",profile_tabs,key="profile_tab")
                 if tab=="Rent charge":bill_form(a,"Charge","Rent","rent_charge")
                 elif tab=="HESCO bill":
                     if a["has_hesco"]:bill_form(a,"Charge","HESCO","hesco_charge")
@@ -302,19 +333,25 @@ try:
         with st.form("new_user",clear_on_submit=True):
             a,b=st.columns(2);un=a.text_input("Username");pw=b.text_input("Initial password (12+ characters)",type="password");role=a.selectbox("Role",["staff","admin"])
             if st.form_submit_button("Create user",type="primary"):perform(lambda:store.create_user(session,un,pw,role))
-        users=store.users(session);dataframe(users)
-        target=pick("Manage user",users,lambda x:x["username"],"manage_user")
+        st.markdown("### Manage existing users & project permissions")
+        st.caption("Select the staff username below, then select projects and save permissions. Admin accounts have all-project access.")
+        users=store.users(session)
+        staff=[u for u in users if u["role"]=="staff"]
+        target=pick("Select user to manage",staff+[u for u in users if u["role"]!="staff"],lambda x:f"{x['username']} · {x['role']}","manage_user")
         if target:
             with st.form("manage_"+str(target["id"])):
                 active=st.checkbox("Active",value=target["active"]);pw=st.text_input("Reset password (optional)",type="password")
                 if st.form_submit_button("Save status / password"):perform(lambda:store.set_user(session,target["id"],active,pw or None))
             if target["role"]=="staff":
+                st.markdown("#### Assign projects")
                 options={p["id"]:p["name"] for p in projects}
                 old=store.assignments(session,target["id"])
                 with st.form("assign_"+str(target["id"])):
                     ids=st.multiselect("Assigned projects",list(options),default=[i for i in old if i in options],format_func=lambda x:options[x])
                     if st.form_submit_button("Save project permissions",type="primary"):perform(lambda:store.assign(session,target["id"],ids))
             else:st.info("Admin has all-project access.")
+        st.markdown("#### User directory")
+        dataframe(users,["username","role","active"])
     elif page=="Audit & corrections":
         st.subheader("Corrections & audit")
         a=pick("Agreement",agreements,agreement_label,"void_agreement")
