@@ -37,7 +37,7 @@ st.html("""<style>
 [data-testid="stMain"] [data-testid="stExpander"] {background:white;border-radius:6px;}
 [data-testid="stMain"] [data-testid="stMarkdownContainer"] p {line-height:1.45;}
 
-.hayat-brand {display:flex;align-items:center;gap:9px;color:white;font-size:21px;letter-spacing:.08em;line-height:1.2;}.hayat-brand svg{width:34px;height:34px;color:#d4b16a;flex-shrink:0;}
+.hayat-brand {display:flex;align-items:center;gap:9px;color:white;font-size:21px;letter-spacing:.08em;line-height:1.2;}.hayat-brand img{width:34px;height:34px;color:#d4b16a;flex-shrink:0;}
 .hayat-page {font-size:24px;font-weight:700;color:#142b45;line-height:1.25;margin:0;}.hayat-kicker {font-size:11px;color:#536579;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
 h1,h2,h3,h4 {color:#142b45;line-height:1.35!important;letter-spacing:0;} h1{font-size:1.6rem;}h2{font-size:1.25rem;}h3,h4{font-size:1.05rem;}
 [data-testid="stWidgetLabel"] p {font-size:13px!important;color:#24384d;font-weight:550;}
@@ -53,6 +53,16 @@ h1,h2,h3,h4 {color:#142b45;line-height:1.35!important;letter-spacing:0;} h1{font
 .hayat-metric {background:#fff;border:1px solid #d7e0ea;border-radius:7px;padding:9px 11px;min-width:0;}
 .hayat-metric span {display:block;color:#526579;font-size:12px;line-height:1.3;}.hayat-metric strong {display:block;color:#142b45;font-size:clamp(15px,1.45vw,21px);line-height:1.35;margin-top:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
 @media(max-width:700px){.block-container{padding:3rem .8rem 1rem;}.hayat-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.hayat-page{font-size:21px;}}
+
+[data-testid="stSidebar"] [data-testid="stExpander"] details {border:1px solid #38516a;border-radius:7px;background:#192f49;}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {padding:9px 7px;color:#f0f4fa;}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {color:#d4b16a;}
+[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {padding:3px 6px 7px;}
+[data-testid="stSidebar"] button {border-radius:5px!important;min-height:36px!important;}
+.st-key-quick_actions button[kind="secondary"] {min-height:54px;border:1px solid #c8d4e1;border-radius:9px;background:white;color:#142b45;justify-content:flex-start;padding:10px 14px;box-shadow:0 2px 4px #142b4509;}
+.st-key-quick_actions button[kind="secondary"]:hover {border-color:#b8934e;background:#f9f6ee;color:#142b45;}
+.st-key-quick_actions button [data-testid="stIconMaterial"] {color:#98712e;font-size:23px;}
+.st-key-quick_actions button p {font-size:14px;font-weight:650;}
 </style>""")
 TODAY=datetime.now(ZoneInfo("Asia/Karachi")).date()
 def pk(v): return f"Rs. {v:,.2f}"
@@ -120,7 +130,7 @@ if "user" not in st.session_state:
     .block-container{max-width:410px!important;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:12px 16px!important;box-sizing:border-box;}
     .block-container > [data-testid="stVerticalBlock"]{gap:10px;}
     .login-brand{text-align:center;color:#102944;line-height:1.2;border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:3px;}
-    .login-brand svg{display:block;margin:0 auto 7px;color:#a47b32;}
+    .login-brand img{display:block;margin:0 auto 7px;width:48px;height:48px;object-fit:contain;}
     .login-brand strong{font-size:25px;letter-spacing:.15em;}
     .login-brand h1{font-size:14px!important;color:#475569;margin:4px 0!important;font-weight:600;}
     .login-welcome{text-align:left;font-size:20px;font-weight:700;color:#102944;margin-top:5px;}
@@ -139,10 +149,10 @@ if "user" not in st.session_state:
     [data-testid="stFormSubmitButton"] button:hover{background:#23486b!important;}
     .login-foot{text-align:center;color:#dbe5ef;font-size:11px;line-height:1.4;}
     [data-testid="stForm"] .login-foot{color:#475569;}
-    @media(max-height:650px){.block-container{padding:8px 14px!important}.login-brand{padding-bottom:7px}.login-brand svg{width:34px;height:34px;margin-bottom:3px}.login-brand strong{font-size:20px}.login-brand h1{font-size:12px!important}[data-testid="stForm"]{padding:14px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px}.login-welcome{font-size:17px}.login-sub{margin:2px 0}.login-foot{font-size:10px}}
+    @media(max-height:650px){.block-container{padding:8px 14px!important}.login-brand{padding-bottom:7px}.login-brand img{width:34px;height:34px;margin-bottom:3px}.login-brand strong{font-size:20px}.login-brand h1{font-size:12px!important}[data-testid="stForm"]{padding:14px!important}[data-testid="stForm"] [data-testid="stVerticalBlock"]{gap:5px}.login-welcome{font-size:17px}.login-sub{margin:2px 0}.login-foot{font-size:10px}}
     </style>""")
     with st.form("login"):
-        st.html('<div class="login-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Sign in</div><div class="login-sub">Enter your staff account credentials.</div>')
+        st.html('<div class="login-brand"><img alt="Hayat building logo" src="data:image/png;base64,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" /><strong>HAYAT</strong><h1>Rental &amp; HESCO</h1></div><div class="login-welcome">Sign in</div><div class="login-sub">Enter your staff account credentials.</div>')
         un=st.text_input("Username",max_chars=40,placeholder="Enter username")
         pw=st.text_input("Password",type="password",max_chars=128,placeholder="Enter password")
         submit=st.form_submit_button("Sign in",type="primary",use_container_width=True)
@@ -167,17 +177,29 @@ except Exception: st.session_state.clear();st.rerun()
 st.session_state.activity=time.time()
 admin=actor["role"]=="admin"
 with st.sidebar:
-    st.markdown('<div class="hayat-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M8 54H56M12 54V29L24 22V54M26 54V9L39 16V54M42 54V25L52 31V54M31 22H35M31 30H35M31 38H35M16 35H20M16 43H20M46 37H49M46 45H49"/></g></svg><b>HAYAT</b></div>',unsafe_allow_html=True)
-    st.caption("RENTAL & HESCO · V3.6")
+    st.html('<div class="hayat-brand"><img alt="Hayat building logo" src="data:image/png;base64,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" /><b>HAYAT</b></div>')
+    st.caption("RENTAL & HESCO · V3.7")
     st.caption(f"{actor['username']} · {actor['role'].title()}")
     pages=["Dashboard","Projects","Floors","Shops / units","Customers","Agreements","Customer profile","Monthly rent","Reports"]
     if admin: pages+=["User management","Audit & corrections","Electricity archive"]
     else: pages=["Dashboard","Shops / units","Customers","Agreements","Customer profile"]
-    icons={"Dashboard":"▦", "Projects":"▣", "Floors":"▤", "Shops / units":"▥", "Customers":"♙", "Agreements":"▧", "Customer profile":"◉", "Monthly rent":"▩", "Reports":"▥", "User management":"⚙", "Audit & corrections":"✓"}
-    icons["Electricity archive"]="▤"
     if st.session_state.get("navigation") not in pages: st.session_state.navigation="Dashboard"
-    for name in pages:
-        st.button(name, key="nav_"+name, type="primary" if st.session_state.navigation==name else "secondary", use_container_width=True, on_click=lambda n=name: st.session_state.update(navigation=n))
+    def nav_button(name, label=None):
+        if name in pages:
+            st.button(label or name, key="nav_"+name, type="primary" if st.session_state.navigation==name else "secondary", use_container_width=True, on_click=lambda n=name: st.session_state.update(navigation=n))
+    nav_button("Dashboard", "▦  Dashboard")
+    groups = {
+        "Property management": ["Projects", "Floors", "Shops / units"],
+        "Customer management": ["Customers", "Agreements", "Customer profile"],
+        "Billing & reports": ["Monthly rent", "Reports"],
+        "Administration": ["User management", "Audit & corrections", "Electricity archive"],
+    }
+    for group, members in groups.items():
+        visible = [name for name in members if name in pages]
+        if visible:
+            with st.expander(group, expanded=st.session_state.navigation in visible):
+                for name in visible:
+                    nav_button(name)
     page=st.session_state.navigation
     if st.button("Sign out",use_container_width=True): st.session_state.clear();st.rerun()
 def go(page_name, profile_tab=None):
@@ -255,10 +277,14 @@ try:
         advances=sum((max(ZERO,-r["rent_closing"])+max(ZERO,-r["hesco_closing"]) for r in rows),ZERO)
         metric_row([("Rent net balance",pk(total("rent_closing"))),("HESCO net balance",pk(total("hesco_closing"))),("Gross outstanding",pk(outstanding)),("Advances",pk(advances))])
         if page=="Dashboard":
-            actions=[("Add customer","Customers",None),("Add unit","Shops / units",None),("Post rent","Customer profile","Rent charge"),("HESCO bill","Customer profile","HESCO bill"),("Receive payment","Customer profile","Receive payment")]
+            st.markdown("#### Quick actions")
+            actions=[("Add customer","Customers",None,"person_add"),("Add unit","Shops / units",None,"add_business"),("Post rent","Customer profile","Rent charge","receipt_long"),("HESCO bill","Customer profile","HESCO bill","bolt"),("Receive payment","Customer profile","Receive payment","payments")]
+            if admin: actions.insert(0,("Add project","Projects",None,"domain_add"))
             actions=[a for a in actions if a[1] in pages]
-            for col,(label,dest,tab) in zip(st.columns(len(actions)),actions):
-                col.button(label,key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
+            with st.container(key="quick_actions"):
+                for offset in range(0,len(actions),3):
+                    for col,(label,dest,tab,icon) in zip(st.columns(3),actions[offset:offset+3]):
+                        col.button(label,icon=":material/"+icon+":",key="quick_"+label,on_click=go,args=(dest,tab),use_container_width=True)
         with st.expander("Calculation notes",expanded=False):
             st.caption("As of selected closing date. Net balance includes advances; charges and collections use posting date. Recovery ratio is collections / charges for period (not allocation to individual bills).")
         if page=="Dashboard":
