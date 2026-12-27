@@ -1,6 +1,8 @@
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 import psycopg
+from psycopg_pool import ConnectionPool
+from threading import Lock
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from core import *
@@ -8,9 +10,16 @@ from core import *
 class Store:
     def __init__(self, config):
         self.config=dict(config)
+        self._pool=None
+        self._pool_lock=Lock()
     @contextmanager
     def connect(self):
-        with psycopg.connect(**self.config, row_factory=dict_row,connect_timeout=10) as c:
+        with self._pool_lock:
+            if self._pool is None:
+                options={**self.config,"row_factory":dict_row,"connect_timeout":10,"prepare_threshold":None}
+                self._pool=ConnectionPool(kwargs=options,min_size=0,max_size=4,timeout=15,max_idle=60,check=ConnectionPool.check_connection,open=True)
+            pool=self._pool
+        with pool.connection() as c:
             yield c
     def log(self,c,actor,action,details):
         c.execute("INSERT INTO hbd.audit(actor,action,details) VALUES(%s,%s,%s)",(actor,action,Jsonb(details,dumps=lambda o:__import__('json').dumps(o,default=str))))

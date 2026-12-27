@@ -80,11 +80,16 @@ def metric_row(values):
 
 from erp_core import agreement_summary, occupancy
 
-try:
-    demo=bool(st.secrets.get("demo_mode",True))
+@st.cache_resource
+def initialize_store():
     store=ERP(st.secrets["postgres"])
     store.ready()
     store.bootstrap(st.secrets.get("bootstrap_admin_username","admin"),st.secrets.get("bootstrap_admin_password",""))
+    return store
+
+try:
+    demo=bool(st.secrets.get("demo_mode",True))
+    store=initialize_store()
 except Exception as e:
     st.error("Setup incomplete. Import migration_v3.sql after taking a backup; verify your existing Streamlit Secrets.")
     if isinstance(e,ValueError): st.caption(str(e))
@@ -166,8 +171,11 @@ def ledger_view(a,records):
     out.append([end,kind,"Closing","Carried forward",ZERO,ZERO,closing,"",""])
     downloads(f"{kind} agreement ledger",f"{agreement_label(a)} | {start} to {end} | PKR",headers,out)
 try:
-    projects=store.projects(session);floors=store.floors(session);units=store.units(session)
-    customers=store.customers(session);agreements=store.agreements(session)
+    projects=store.projects(session)
+    floors=store.floors(session) if page in ("Floors","Shops / units") else []
+    units=store.units(session) if page in ("Dashboard","Reports","Shops / units","Agreements") else []
+    customers=store.customers(session) if page in ("Customers","Agreements","Customer profile") else []
+    agreements=store.agreements(session) if page in ("Dashboard","Reports","Shops / units","Agreements","Customer profile","Audit & corrections") else []
     if not projects and not admin:
         st.info("No projects assigned. Ask your administrator to assign your projects.");st.stop()
     if page in ("Dashboard","Reports"):
